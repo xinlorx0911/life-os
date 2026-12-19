@@ -3,5 +3,5 @@
 // Dieser Schlüssel ist für die App gedacht und darf öffentlich sein – deine Daten schützen die Zugriffsregeln (RLS).
 window.LIFEOS_CONFIG = {
   supabaseUrl: "https://vwslatmerpmoohmrwmob.supabase.co",
-  supabaseAnonKey: "HIER-DEN-PUBLISHABLE-KEY-EINFUEGEN"
+  supabaseAnonKey: "sb_publishable_PxwQJFUL8QeyPp4Q5cCnFw_EAqVunNt"
 };
