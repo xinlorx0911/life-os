@@ -2,7 +2,7 @@
 // App-Dateien: zuerst Netz (automatische Updates), bei Funkloch aus dem Cache.
 // Bibliotheken & Schriften: aus dem Cache. Daten (Supabase, Wetter): immer live.
 // Push: Nachricht sofort anzeigen (Apple verlangt das), Tippen öffnet Life OS an der passenden Stelle.
-const CACHE = "lifeos-v5";
+const CACHE = "lifeos-v6";
 const CORE = ["./", "./index.html", "./config.js", "./manifest.webmanifest", "./icon-192.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
@@ -19,7 +19,7 @@ self.addEventListener("fetch", (e) => {
   const put = (res) => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then((c) => c.put(r, cp)); } return res; };
   if (u.origin === location.origin) {
     e.respondWith(fetch(r).then(put).catch(() => caches.match(r).then((m) => m || caches.match("./index.html"))));
-  } else if (/jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/.test(u.hostname)) {
+  } else if (/jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/.test(u.hostname)) {
     e.respondWith(caches.match(r).then((m) => m || fetch(r).then(put)));
   }
 });
