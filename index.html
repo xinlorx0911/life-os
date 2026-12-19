@@ -65,7 +65,11 @@ h1 span{color:var(--muted);font-weight:500}
 @media (max-width:940px){.s4{grid-column:span 6}.s8{grid-column:span 12}}
 @media (max-width:680px){.side{display:none}.app{margin-left:0;padding-left:14px;padding-right:14px}.s4,.s8{grid-column:span 12}.tall{grid-row:auto}.grid{grid-auto-rows:auto}.mtools{display:flex}.kp.hide-s{display:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px 20px;display:flex;flex-direction:column;position:relative;transition:outline .2s}
-.card.flash{outline:3px solid var(--accent)}
+.card.flash{outline:3px solid var(--accent);outline-offset:2px}
+button,a,.kp,.card{touch-action:manipulation}
+button:active,.qa:active,.kp:active{transform:scale(.96)}
+button,.qa{transition:transform .08s ease,background .12s}
+button.kp{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .ch{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
 .ch .ti{flex:1}
 .ch h3{margin:0;font:600 17px/1.2 var(--disp);letter-spacing:-.02em}
@@ -249,7 +253,7 @@ function seed(){
   const later=new Date(soon.getTime()+3*3600e3);
   const mDay=k=>{const x=new Date(t.getFullYear(),t.getMonth(),Math.min(k,t.getDate()));return iso(x)};
   return {
-    settings:{name:'',city:'Berlin',lat:52.52,lon:13.405,theme:'auto',buffer:10},
+    settings:{name:'',city:'Kronach',lat:50.2412,lon:11.3280,theme:'auto',buffer:10,cityChosen:true},
     widgets:{order:[...ORDER],hidden:[]},
     events:[
       {id:uid(),title:'Zahnarzt Kontrolle',start:soon.toISOString(),dur:45,location:'Friedrichstraße 100, Berlin',travel:25,cal:'Privat'},
@@ -321,7 +325,7 @@ function seed(){
 
 function emptyState(){const s=seed();for(const k of ['events','tasks','tx','subs','bills','shopping','notes'])s[k]=[];s.routines.forEach(r=>r.days=[]);s.water.count=0;return s}
 if(!S||!S.widgets) S=CLOUD?emptyState():seed();
-function migrate(){const o=S.widgets.order;if(o.includes('finanzen')||!o.includes('budget')){S.widgets.order=[...ORDER];S.widgets.hidden=S.widgets.hidden.filter(k=>META[k])}
+function migrate(){if(S.settings&&S.settings.city==='Berlin'&&+S.settings.lat===52.52&&!S.settings.cityChosen)Object.assign(S.settings,{city:'Kronach',lat:50.2412,lon:11.3280,cityChosen:true});const o=S.widgets.order;if(o.includes('finanzen')||!o.includes('budget')){S.widgets.order=[...ORDER];S.widgets.hidden=S.widgets.hidden.filter(k=>META[k])}
   ORDER.forEach(k=>{if(!S.widgets.order.includes(k))S.widgets.order.push(k)});S.widgets.order=S.widgets.order.filter(k=>META[k])}
 migrate();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(CLOUD)schedulePush()}
@@ -445,12 +449,12 @@ const W={
 /* ---------- Render ---------- */
 function applyTheme(){const t=S.settings.theme;document.documentElement.dataset.theme=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;renderSide()}
 function card(k){const w=W[k],[sz,tall]=META[k];return `<section class="card ${sz} ${tall?'tall':''} ${w.cls?w.cls():''}" id="w-${k}">${w.render(k)}</section>`}
-function renderGrid(){$('#grid').innerHTML=S.widgets.order.filter(k=>W[k]&&!S.widgets.hidden.includes(k)).map(card).join('');
+function renderGrid(){$('#grid').innerHTML=S.widgets.order.filter(k=>W[k]&&!S.widgets.hidden.includes(k)).map(k=>HTMLC[k]=card(k)).join('');
   $('#hiddenbar').innerHTML=`<b style="color:var(--ink)">Widgets anpassen:</b> mit ← → verschieben, mit dem Auge ausblenden.${S.widgets.hidden.length?' Ausgeblendet: '+S.widgets.hidden.map(k=>`<button class="chip on" data-act="showW" data-k="${k}">+ ${esc(W[k].name)}</button>`).join(''):''} <button class="chip" data-act="editMode">Fertig</button>`}
 const DIRTY=new Set();
-function renderOne(k){const el=$('#w-'+k);if(!el)return;const a=document.activeElement;
-  if(el.contains(a)&&a!==el){if(/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.id&&!a.value){const id=a.id;el.outerHTML=card(k);const n=document.getElementById(id);n&&n.focus({preventScroll:true});return}DIRTY.add(k);return}
-  el.outerHTML=card(k)}
+function renderOne(k,pre){const el=$('#w-'+k);if(!el)return;const a=document.activeElement;const html=pre||card(k);HTMLC[k]=html;
+  if(el.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){if(a.id&&!a.value){const id=a.id;el.outerHTML=html;const n=document.getElementById(id);n&&n.focus({preventScroll:true});return}DIRTY.add(k);delete HTMLC[k];return}
+  el.outerHTML=html}
 document.addEventListener('focusout',()=>setTimeout(()=>{for(const k of [...DIRTY]){const el=$('#w-'+k);if(el&&!el.contains(document.activeElement)){DIRTY.delete(k);renderOne(k)}}},50));
 const SIDE=[['home','Übersicht',null],['cal','Termine','kalender'],['check','Aufgaben','aufgaben'],['wallet','Finanzen','budget'],['receipt','Rechnungen','rechnungen'],['pot','Rezepte','kochen'],['cart','Einkauf','einkauf'],['spark','Routinen','routinen']];
 function renderSide(){const dark=document.documentElement.dataset.theme==='dark',ed=document.body.classList.contains('editing');
@@ -458,13 +462,17 @@ function renderSide(){const dark=document.documentElement.dataset.theme==='dark'
 let WX=null;
 function renderHeader(){const n=new Date(),h=n.getHours();
   $('#crumb').innerHTML=`${h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend'}${S.settings.name?', '+esc(S.settings.name):''} <span>/</span> <b>Dashboard</b>`;
-  const ev=eventsOn(today()).filter(e=>e.allDay||evDate(e)>n).length,od=S.tasks.filter(x=>!x.done&&x.due&&daysUntil(x.due)<0).length+S.bills.filter(b=>billStatus(b)==='überfällig').length;
+  const ev=eventsOn(today()).length,od=S.tasks.filter(x=>!x.done&&x.due&&daysUntil(x.due)<0).length+S.bills.filter(b=>billStatus(b)==='überfällig').length;
   const out=sumOut(monthTx());
-  const kp=(i,l,v,c='')=>`<div class="kp ${c}"><span class="c">${ic(i)}</span><div><div class="l">${l}</div><div class="v">${v}</div></div></div>`;
-  $('#kpis').innerHTML=kp('clock','Uhrzeit',hm(n))+kp(WX?WX.icon:'cloud',esc(S.settings.city),WX?`${WX.t}°<small> ${WX.txt}</small>`:'—<small> offline</small>')+kp('cal','Termine',`${ev}<small> heute</small>`)+`<button style="text-align:left" data-act="conn">${kp('repeat','Sync',SYNC.state==='demo'?'Demo':SYNC.state==='ok'?hm(SYNC.at):SYNC.state==='offline'?'offline':SYNC.state==='fehler'?'<span style="color:var(--bad)">Fehler</span>':'…')}</button>`+kp('alert','Überfällig',`${od}`,'hide-s')+kp('coin','Ausgaben',eur0(out),'hide-s')+`<div class="kp date hide-s"><div class="v">${n.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</div><div class="s">Tagesbericht</div></div><div class="mtools"><button data-act="conn" aria-label="Verbindungen">${ic('link')}</button><button data-act="editMode" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" aria-label="Hell oder dunkel">${ic('moon')}</button><button data-act="settings" aria-label="Einstellungen">${ic('gear')}</button></div>`}
+  const kp=(i,l,v,c='',w='')=>`<${w?'button':'div'} class="kp ${c}"${w?` data-act="goto" data-w="${w}"`:''}><span class="c">${ic(i)}</span><div><div class="l">${l}</div><div class="v">${v}</div></div></${w?'button':'div'}>`;
+  $('#kpis').innerHTML=kp('clock','Uhrzeit',hm(n))+kp(WX?WX.icon:'cloud',esc(S.settings.city),WX?`${WX.t}°<small> ${WX.txt}</small>`:'—<small> offline</small>')+kp('cal','Termine',`${ev}<small> heute</small>`,'','kalender')+`<button style="text-align:left" data-act="conn">${kp('repeat','Sync',SYNC.state==='demo'?'Demo':SYNC.state==='ok'?hm(SYNC.at):SYNC.state==='offline'?'offline':SYNC.state==='fehler'?'<span style="color:var(--bad)">Fehler</span>':'…')}</button>`+kp('alert','Überfällig',`${od}`,'hide-s','aufgaben')+kp('coin','Ausgaben',eur0(out),'hide-s','ausgaben')+`<div class="kp date hide-s"><div class="v">${n.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</div><div class="s">Tagesbericht</div></div><div class="mtools"><button data-act="conn" aria-label="Verbindungen">${ic('link')}</button><button data-act="editMode" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" aria-label="Hell oder dunkel">${ic('moon')}</button><button data-act="settings" aria-label="Einstellungen">${ic('gear')}</button></div>`}
 const QA=[['newTask','Aufgabe','check',1],['newEvent','Termin','cal'],['newTx','Ausgabe','coin'],['newBill','Rechnung','receipt'],['newShop','Einkauf','cart'],['gotoRecipes','Rezept','pot'],['route','Route','map'],['focusNote','Notiz','note']];
 function renderStatic(){$('#quick').innerHTML=QA.map(([a,l,i,p])=>`<button class="qa ${p?'primary':''}" data-act="${a}">${ic(p?'plus':i)}${l}</button>`).join('')}
-function render(){save();renderHeader();renderGrid()}
+const HTMLC={};
+function renderWidgets(){const want=S.widgets.order.filter(k=>W[k]&&!S.widgets.hidden.includes(k)),have=[...document.querySelectorAll('#grid > .card')].map(e=>e.id.slice(2));
+  if(want.join()!==have.join()){renderGrid();return}
+  for(const k of want){const h=card(k);if(HTMLC[k]!==h){HTMLC[k]=h;renderOne(k,h)}}}
+function render(){save();renderHeader();renderWidgets()}
 
 /* ---------- Modal / Forms ---------- */
 function openModal(html){$('#modal').innerHTML=html;$('#scrim').classList.add('open');setTimeout(()=>{const f=$('#modal input:not([type=file]),#modal textarea');f&&f.focus()},60)}
@@ -482,12 +490,18 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show')
 function addShopItem(name,q,u){name=String(name).trim();if(!name)return;const ex=S.shopping.find(x=>!x.done&&x.name.toLowerCase()===name.toLowerCase()&&(x.u||'')===(u||''));if(ex&&q)ex.q=(+ex.q||0)+ +q;else if(!ex)S.shopping.push({id:uid(),name,q:q||'',u:u||'',done:false})}
 function parseShop(s){const m=s.trim().match(/^(\d+(?:[.,]\d+)?)\s*(g|kg|ml|l|Stk|Bund|Pck|Dose|EL|TL)?\s+(.+)$/i);return m?{q:+m[1].replace(',','.'),u:m[2]||'',n:m[3]}:{q:'',u:'',n:s}}
 const nowDT=()=>{const n=new Date(Date.now()+3600e3);n.setMinutes(0);return [iso(n),hm(n)]};
-function flash(k){if(S.widgets.hidden.includes(k)){S.widgets.hidden=S.widgets.hidden.filter(x=>x!==k);render()}const el=$('#w-'+k);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}
+function flash(k){if(S.widgets.hidden.includes(k)){S.widgets.hidden=S.widgets.hidden.filter(x=>x!==k);render()}const el=$('#w-'+k);if(!el)return;
+  const y=el.getBoundingClientRect().top+scrollY-16;window.scrollTo({top:Math.max(0,y)});
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');clearTimeout(flash.t);flash.t=setTimeout(()=>el.classList.remove('flash'),700)}
+let SPY_LOCK=0;function setActiveSide(w){SPY_LOCK=Date.now();document.querySelectorAll('.side [data-act=goto]').forEach(b=>b.classList.toggle('on',(b.dataset.w||'')===w))}
+addEventListener('scroll',()=>{if(Date.now()-SPY_LOCK<600)return;clearTimeout(setActiveSide.t);setActiveSide.t=setTimeout(()=>{let best='',bd=1e9;if(scrollY<120){document.querySelectorAll('.side [data-act=goto]').forEach(b=>b.classList.toggle('on',!b.dataset.w));return}
+  document.querySelectorAll('.side [data-act=goto]').forEach(b=>{const w=b.dataset.w;if(!w)return;const el=$('#w-'+w);if(!el)return;const d=Math.abs(el.getBoundingClientRect().top-80);if(d<bd){bd=d;best=w}});
+  document.querySelectorAll('.side [data-act=goto]').forEach(b=>b.classList.toggle('on',(b.dataset.w||'')===best))},80)},{passive:true});
 
 /* ---------- Actions ---------- */
 const A={
  close:closeModal,
- goto(d){if(!d.w){window.scrollTo({top:0,behavior:'smooth'});return}flash(d.w)},
+ goto(d){setActiveSide(d.w||'');if(!d.w){window.scrollTo({top:0});return}flash(d.w)},
  editMode(){document.body.classList.toggle('editing');renderSide()},
  theme(){const cur=document.documentElement.dataset.theme;S.settings.theme=cur==='dark'?'light':'dark';applyTheme();save()},
  moveW(d){const o=S.widgets.order,i=o.indexOf(d.k);let j=i+ +d.v;while(j>=0&&j<o.length&&S.widgets.hidden.includes(o[j]))j+= +d.v;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];render()},
@@ -497,7 +511,7 @@ const A={
  taskTab(d){UI.taskTab=d.t;renderOne('aufgaben')},
  toggleTask(d){const t=S.tasks.find(x=>x.id===d.id);t.done=!t.done;t.doneOn=t.done?today():null;render()},
  delTask(d){S.tasks=S.tasks.filter(x=>x.id!==d.id);render()},
- quickTask(){const v=$('#taskIn').value.trim();if(!v)return;const off={heute:0,morgen:1,woche:3,spaeter:14}[UI.taskTab];S.tasks.push({id:uid(),title:v,due:iso(addDays(new Date(),off)),prio:2,done:false,list:'Privat'});render();setTimeout(()=>$('#taskIn')&&$('#taskIn').focus(),0)},
+ quickTask(){const v=$('#taskIn').value.trim();if(!v)return;$('#taskIn').value='';const off={heute:0,morgen:1,woche:3,spaeter:14}[UI.taskTab];S.tasks.push({id:uid(),title:v,due:iso(addDays(new Date(),off)),prio:2,done:false,list:'Privat'});render();setTimeout(()=>$('#taskIn')&&$('#taskIn').focus(),0)},
  newTask(){form('Neue Aufgabe',[{k:'title',l:'Titel',req:1},[{k:'due',l:'Fällig',t:'date',v:today()},{k:'prio',l:'Priorität',t:'select',o:['Hoch','Mittel','Niedrig'],v:'Mittel'}],{k:'list',l:'Liste',t:'select',o:['Privat','Haushalt','Projekte','Arbeit'],v:'Privat'}],d=>{S.tasks.push({id:uid(),title:d.title,due:d.due,prio:{Hoch:1,Mittel:2,Niedrig:3}[d.prio],done:false,list:d.list});if((STATUS.mstodo?.meta||{}).connected)bg('mstodo')})},
  newEvent(){const [dd,tt]=nowDT();form('Neuer Termin',[{k:'title',l:'Titel',req:1},[{k:'date',l:'Datum',t:'date',v:dd},{k:'time',l:'Uhrzeit',t:'time',v:tt}],[{k:'dur',l:'Dauer (Min)',t:'number',v:60},{k:'cal',l:'Kalender',t:'select',o:['Privat','Arbeit','Geburtstage'],v:'Privat'}],{k:'location',l:'Ort / Adresse',ph:'Straße Nr., Stadt'},{k:'travel',l:CLOUD?'Fahrzeit (Min) – leer lassen = automatisch':'Fahrzeit (Min)',t:'number',v:CLOUD?'':20}],d=>{S.events.push({id:uid(),title:d.title,start:new Date(`${d.date}T${d.time||'00:00'}`).toISOString(),dur:+d.dur||0,location:d.location,travel:+d.travel||0,cal:d.cal,...(d.travel===''?{}:{travelManual:true,travelFor:d.location})});UI.selDay=d.date;bg('icloud-calendar')},`<p class="small muted">Später kommen Termine automatisch aus deinen iCloud-Kalendern.</p>`)},
  delEvent(d){const e=S.events.find(x=>x.id===d.id);S.events=S.events.filter(x=>x.id!==d.id);render();toast(`„${e.title}“ gelöscht`)},
@@ -512,7 +526,7 @@ const A={
  delSub(d){S.subs=S.subs.filter(x=>x.id!==d.id);closeModal();render()},
  toggleShop(d){const x=S.shopping.find(y=>y.id===d.id);x.done=!x.done;render()},
  clearShop(){S.shopping=S.shopping.filter(x=>!x.done);render()},
- quickShop(){const v=$('#shopIn').value.trim();if(!v)return;const p=parseShop(v);addShopItem(p.n,p.q,p.u);render();setTimeout(()=>$('#shopIn')&&$('#shopIn').focus(),0)},
+ quickShop(){const v=$('#shopIn').value.trim();if(!v)return;$('#shopIn').value='';const p=parseShop(v);addShopItem(p.n,p.q,p.u);render();setTimeout(()=>$('#shopIn')&&$('#shopIn').focus(),0)},
  newShop(){form('Einkauf hinzufügen',[{k:'name',l:'Artikel',req:1},[{k:'q',l:'Menge',t:'number'},{k:'u',l:'Einheit',ph:'g, ml, Stk …'}]],d=>{addShopItem(d.name,d.q?+d.q:'',d.u)})},
  toggleRoutine(d){const r=S.routines.find(x=>x.id===d.id),t=today();r.days=r.days.includes(t)?r.days.filter(x=>x!==t):[...r.days,t];render()},
  newRoutine(){form('Neue Routine',[{k:'name',l:'Name',req:1},{k:'group',l:'Gruppe',t:'select',o:['Morgen','Gewohnheiten','Abend'],v:'Morgen'}],d=>{S.routines.push({id:uid(),name:d.name,group:d.group,days:[]})})},
@@ -527,9 +541,9 @@ const A={
  gotoRecipes(){flash('kochen')},
  newRecipe(){form('Neues Rezept',[{k:'name',l:'Name',req:1},[{k:'min',l:'Zeit (Min)',t:'number',v:20},{k:'serv',l:'Portionen',t:'number',v:2}],{k:'type',l:'Art',t:'select',o:['Vegetarisch','Fleisch','Fisch'],v:'Vegetarisch'},{k:'ing',l:'Zutaten (eine pro Zeile, z. B. „200 g Reis“)',t:'textarea'},{k:'steps',l:'Zubereitung (ein Schritt pro Zeile)',t:'textarea'}],d=>{const ing=String(d.ing).split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const p=parseShop(s);return{n:p.n,q:p.q,u:p.u}});S.recipes.push({id:uid(),name:d.name,min:+d.min||20,serv:+d.serv||2,tags:[{Vegetarisch:'veg',Fleisch:'fleisch',Fisch:'fisch'}[d.type]],fav:false,ing,steps:String(d.steps).split('\n').map(s=>s.trim()).filter(Boolean)})})},
  focusNote(){flash('notizen');setTimeout(()=>{const el=$('#noteIn');el&&el.focus()},300)},
- saveNote(){const el=$('#noteIn'),v=el.value.trim();if(!v)return;S.notes.push({id:uid(),text:v,date:today()});render()},
+ saveNote(){const el=$('#noteIn'),v=el.value.trim();if(!v)return;el.value='';S.notes.push({id:uid(),text:v,date:today()});render()},
  delNote(d){S.notes=S.notes.filter(x=>x.id!==d.id);render()},
- settings(){form('Einstellungen',[{k:'name',l:'Dein Name (Begrüßung)',v:S.settings.name},{k:'city',l:'Ort fürs Wetter',v:S.settings.city},[{k:'buffer',l:'Puffer vor Abfahrt (Min)',t:'number',v:S.settings.buffer},{k:'budget',l:'Monatsbudget (€)',t:'number',v:S.budget.total}],{k:'theme',l:'Darstellung',t:'select',o:['auto','light','dark'],v:S.settings.theme},{k:'balance',l:'Kontostand (manuell, optional)',t:'number',v:S.settings.balance??''}],d=>{const cc=d.city.trim()!==S.settings.city;Object.assign(S.settings,{name:d.name.trim(),city:d.city.trim(),buffer:+d.buffer||0,theme:d.theme});if(String(d.balance).trim()!==String(S.settings.balance??'')){S.settings.balance=d.balance===''?null:+d.balance;S.settings.balanceDate=today()}S.budget.total=+d.budget||S.budget.total;applyTheme();if(cc)geocode(S.settings.city)},
+ settings(){form('Einstellungen',[{k:'name',l:'Dein Name (Begrüßung)',v:S.settings.name},{k:'city',l:'Ort fürs Wetter',v:S.settings.city},[{k:'buffer',l:'Puffer vor Abfahrt (Min)',t:'number',v:S.settings.buffer},{k:'budget',l:'Monatsbudget (€)',t:'number',v:S.budget.total}],{k:'theme',l:'Darstellung',t:'select',o:['auto','light','dark'],v:S.settings.theme},{k:'balance',l:'Kontostand (manuell, optional)',t:'number',v:S.settings.balance??''}],d=>{const cc=d.city.trim()!==S.settings.city;Object.assign(S.settings,{name:d.name.trim(),city:d.city.trim(),buffer:+d.buffer||0,theme:d.theme,cityChosen:true});if(String(d.balance).trim()!==String(S.settings.balance??'')){S.settings.balance=d.balance===''?null:+d.balance;S.settings.balanceDate=today()}S.budget.total=+d.budget||S.budget.total;applyTheme();if(cc)geocode(S.settings.city)},
   `<div class="mfoot" style="justify-content:flex-start"><button type="button" class="btn small ghost" data-act="conn">Verbindungen</button><button type="button" class="btn small ghost" data-act="csvImport">Bank-CSV importieren</button><button type="button" class="btn small ghost" data-act="exportData">Daten exportieren</button>${CLOUD?'<button type="button" class="btn small ghost" data-act="logout">Abmelden</button>':''}<label class="btn small ghost" style="cursor:pointer">Importieren<input type="file" accept="application/json" id="importIn" hidden></label><button type="button" class="btn small ghost" data-act="resetData" style="color:var(--bad)">Beispieldaten laden</button></div>`)},
  exportData(){openModal(`<h2>Daten exportieren</h2><p class="small muted">Kopiere den Inhalt und speichere ihn als .json-Datei.</p><textarea class="note" style="height:260px;font:12px var(--mono)" readonly id="expOut">${esc(JSON.stringify(S,null,2))}</textarea><div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button><button class="btn" data-act="copyExport">Kopieren</button></div>`)},
  copyExport(){navigator.clipboard.writeText($('#expOut').value).then(()=>toast('In die Zwischenablage kopiert'),()=>{$('#expOut').select();toast('Bitte manuell kopieren')})},
@@ -589,7 +603,7 @@ async function pullNow(){
   }
   for(const [key,l] of loc)if(!remote.has(key)&&SYNCED[key]===undefined)next[COLL[key.slice(0,key.indexOf(':'))]].push(l); // lokal neu
   const settingsPending=SYNCED.settings!==undefined&&blob()!==SYNCED.settings;
-  const themeBefore=S.settings.theme;
+  const themeBefore=S.settings.theme,cityBefore=S.settings.city;
   for(const c of Object.keys(KIND))S[c]=next[c];
   if(st.data&&st.data.data&&!settingsPending){const d=st.data.data;S.settings={...S.settings,...(d.settings||{})};if(d.budget)S.budget=d.budget;if(d.widgets)S.widgets=d.widgets;if(d.water)S.water=d.water;migrate()}
   SYNCED={...ns,...(st.data&&!settingsPending?{settings:blob()}:SYNCED.settings!==undefined?{settings:SYNCED.settings}:{})};
@@ -599,10 +613,11 @@ async function pullNow(){
   SYNC.state='ok';SYNC.at=new Date();SYNC.err='';
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(themeBefore!==S.settings.theme)applyTheme();
+  if(cityBefore!==S.settings.city)loadWeather();
   softRender();
   schedulePush();
 }
-function softRender(){renderHeader();const ids=[...document.querySelectorAll('#grid > .card')].map(e=>e.id.slice(2));const want=S.widgets.order.filter(k=>W[k]&&!S.widgets.hidden.includes(k));if(ids.join()!==want.join()){if(!document.querySelector('#grid :focus'))renderGrid();return}want.forEach(renderOne)}
+function softRender(){renderHeader();if(document.querySelector('#grid input:focus,#grid textarea:focus,#grid select:focus')){const want=S.widgets.order.filter(k=>W[k]&&!S.widgets.hidden.includes(k));want.forEach(k=>{const h=card(k);if(HTMLC[k]!==h)renderOne(k,h)});return}renderWidgets()}
 async function callFn(name,body={action:'sync'}){
   if(!sb)throw new Error('Nicht verbunden');
   const {data,error}=await sb.functions.invoke(name,{body});
