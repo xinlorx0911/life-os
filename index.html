@@ -490,7 +490,7 @@ function renderHeader(){const n=new Date(),h=n.getHours();
   const ev=eventsOn(today()).length,od=S.tasks.filter(x=>!x.done&&x.due&&daysUntil(x.due)<0).length+S.bills.filter(b=>billStatus(b)==='überfällig').length;
   const out=sumOut(monthTx());
   const kp=(i,l,v,c='',w='')=>`<${w?'button':'div'} class="kp ${c}"${w?` data-act="goto" data-w="${w}"`:''}><span class="c">${ic(i)}</span><div><div class="l">${l}</div><div class="v">${v}</div></div></${w?'button':'div'}>`;
-  $('#kpis').innerHTML=kp('clock','Uhrzeit',hm(n))+kp(WX?WX.icon:'cloud',esc(S.settings.city),WX?`${WX.t}°<small> ${WX.txt}</small>`:'—<small> offline</small>')+kp('cal','Termine',`${ev}<small> heute</small>`,'','kalender')+`<button style="text-align:left" data-act="conn">${kp('repeat','Sync',SYNC.state==='demo'?'Demo':SYNC.state==='ok'?hm(SYNC.at):SYNC.state==='offline'?'offline':SYNC.state==='fehler'?'<span style="color:var(--bad)">Fehler</span>':'…')}</button>`+(()=>{const m=muellEvents().filter(e=>daysUntil(iso(evDate(e)))===1);return m.length?kp('trash','Müll morgen',esc(m.map(e=>e.title).join(', ')),'','muell'):''})()+kp('alert','Überfällig',`${od}`,'hide-s','aufgaben')+kp('coin','Ausgaben',eur0(out),'hide-s','ausgaben')+`<div class="kp date hide-s"><div class="v">${n.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</div><div class="s">Tagesbericht</div></div><div class="mtools"><button data-act="conn" aria-label="Verbindungen">${ic('link')}</button><button data-act="editMode" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" aria-label="Hell oder dunkel">${ic('moon')}</button><button data-act="settings" aria-label="Einstellungen">${ic('gear')}</button></div>`}
+  $('#kpis').innerHTML=kp('clock','Uhrzeit',hm(n))+kp(WX?WX.icon:'cloud',esc(S.settings.city),WX?`${WX.t}°<small> ${WX.txt}</small>`:'—<small> offline</small>')+kp('cal','Termine',`${ev}<small> heute</small>`,'','kalender')+`<button style="text-align:left" data-act="conn">${kp('repeat','Sync',SYNC.state==='demo'?'Demo':SYNC.state==='ok'?hm(SYNC.at):SYNC.state==='offline'?'offline':SYNC.state==='fehler'?'<span style="color:var(--bad)">Fehler</span>':'…')}</button>`+(()=>{const m=muellEvents().filter(e=>daysUntil(iso(evDate(e)))===1);return m.length?kp('trash','Müll morgen',esc(m.map(e=>e.title).join(', ')),'','muell'):''})()+kp('alert','Überfällig',`${od}`,'hide-s','aufgaben')+kp('coin','Ausgaben',eur0(out),'hide-s','ausgaben')+`<button class="kp date hide-s" data-act="report" title="Tagesbericht als PDF"><div class="v">${n.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</div><div class="s">Tagesbericht ↓</div></button><div class="mtools"><button data-act="conn" aria-label="Verbindungen">${ic('link')}</button><button data-act="editMode" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" aria-label="Hell oder dunkel">${ic('moon')}</button><button data-act="settings" aria-label="Einstellungen">${ic('gear')}</button></div>`}
 const QA=[['newTask','Aufgabe','check',1],['newEvent','Termin','cal'],['newTx','Ausgabe','coin'],['newBill','Rechnung','receipt'],['newShop','Einkauf','cart'],['gotoRecipes','Rezept','pot'],['route','Route','map'],['focusNote','Notiz','note']];
 function renderStatic(){$('#quick').innerHTML=QA.map(([a,l,i,p])=>`<button class="qa ${p?'primary':''}" data-act="${a}">${ic(p?'plus':i)}${l}</button>`).join('')}
 const HTMLC={};
@@ -898,6 +898,101 @@ async function wakeOn(){try{if('wakeLock' in navigator&&document.visibilityState
 function wakeOff(){try{WAKE&&WAKE.release()}catch(e){}WAKE=null}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem('lifeos.wake')==='1')wakeOn()});
 document.addEventListener('click',()=>{if(localStorage.getItem('lifeos.wake')==='1')wakeOn()},{once:true});
+
+/* ---------- Tagesbericht als PDF ---------- */
+const JSPDF_URL='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+let JSPDF_P=null;
+function loadJsPDF(){if(window.jspdf)return Promise.resolve();if(!JSPDF_P)JSPDF_P=loadScript(JSPDF_URL).catch(e=>{JSPDF_P=null;throw e});return JSPDF_P}
+const clean=t=>String(t??'').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu,'').replace(/[–—]/g,'-').replace(/[„“”]/g,'"').replace(/[‚‘’]/g,"'").replace(/…/g,'...').replace(/\s+/g,' ').trim();
+function reportData(){
+  const n=new Date(),t=today(),tm=iso(addDays(n,1));
+  const ev=eventsOn(t).map(e=>({time:e.allDay?'ganztägig':hm(evDate(e)),title:e.title,sub:[e.location,e.cal].filter(Boolean).join(' · '),dep:!e.allDay&&e.location&&(+e.travel||0)>0?hm(departAt(e)):''}));
+  const evT=eventsOn(tm).slice(0,6).map(e=>({time:e.allDay?'ganztägig':hm(evDate(e)),title:e.title}));
+  const tasks=S.tasks.filter(x=>!x.done&&x.due&&x.due<=t).sort((a,b)=>(a.due<b.due?-1:1)||a.prio-b.prio).map(x=>({title:x.title,sub:[x.list,daysUntil(x.due)<0?'überfällig seit '+relDay(x.due).replace('vor ',''):'',x.prio===1?'hohe Priorität':''].filter(Boolean).join(' · '),done:false}));
+  const doneT=S.tasks.filter(x=>x.done&&x.doneOn===t).map(x=>({title:x.title,done:true}));
+  const m=monthTx(),out=sumOut(m),inc=sumIn(m),tot=S.budget.total;
+  const bills=S.bills.filter(b=>!b.paid&&daysUntil(b.due)<=7).sort((a,b)=>a.due<b.due?-1:1).map(b=>({title:b.vendor,sub:billStatus(b)==='überfällig'?'überfällig ('+relDay(b.due)+')':'fällig '+relDay(b.due),amt:eur(b.amount)}));
+  const subs=S.subs.filter(s=>s.active&&daysUntil(subNext(s))<=7).map(s=>({title:s.name,sub:'Abbuchung '+relDay(subNext(s)),amt:eur(s.price)}));
+  const muell=muellEvents().filter(e=>{const d=daysUntil(iso(evDate(e)));return d>=0&&d<=1}).map(e=>({title:e.title,sub:daysUntil(iso(evDate(e)))===0?'heute':'morgen - heute Abend rausstellen'}));
+  const r=S.routines,rd=r.filter(x=>x.days.includes(t)).length;
+  const H=S.health||[],h=H.find(x=>x.date===t)||[...H].sort((a,b)=>a.date<b.date?1:-1)[0];
+  const shop=S.shopping.filter(x=>!x.done).map(x=>(x.q?fmtQ(x.q)+(x.u?' '+x.u:'')+' ':'')+x.name);
+  const notes=[...S.notes].reverse().slice(0,3).map(x=>x.text);
+  return {n,ev,evT,tasks,doneT,out,inc,tot,bills,subs,muell,rd,rn:r.length,routines:r.map(x=>({title:x.name,done:x.days.includes(t)})),h,shop,notes,trip:nextTrip()};
+}
+function buildPDF(){
+  const D=reportData(),{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,M=16,CW=W-2*M,BOTTOM=282;let y=0;
+  const ink=[17,17,19],mut=[125,125,133],line=[226,226,230],acc=[255,90,31];
+  const col=c=>doc.setTextColor(...c);
+  const page=()=>{doc.addPage();y=M+4};
+  const need=h=>{if(y+h>BOTTOM)page()};
+  const txt=(s,x,yy,o={})=>doc.text(clean(s),x,yy,o);
+  const wrap=(s,w,size)=>{doc.setFontSize(size);return doc.splitTextToSize(clean(s),w)};
+  // Kopf
+  doc.setFillColor(17,17,19);doc.rect(0,0,W,38,'F');
+  doc.setFillColor(...acc);doc.rect(0,38,W,1.6,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(22);col([255,255,255]);txt('Tagesbericht',M,17);
+  doc.setFont('helvetica','normal');doc.setFontSize(11);col([200,200,206]);
+  txt(D.n.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · erstellt '+hm(D.n)+' Uhr',M,25);
+  const wx=WX?`${S.settings.city}: ${WX.t}° ${WX.txt}`+(WX.tomorrow?` · morgen ${WX.tomorrow.min}° bis ${WX.tomorrow.max}°, Regen ${WX.tomorrow.rain} %`:''):S.settings.city;
+  txt(wx,M,31.5);
+  doc.setFontSize(9);col([150,150,158]);txt('Life OS',W-M,17,{align:'right'});
+  y=50;
+  // Kennzahlen
+  const kp=[['Termine heute',String(D.ev.length)],['Aufgaben offen',String(D.tasks.length)],['Budget übrig',eur0(D.tot-D.out)],['Routinen',`${D.rd}/${D.rn}`]];
+  const kw=(CW-9)/4;kp.forEach(([l,v],i)=>{const x=M+i*(kw+3);doc.setFillColor(244,244,246);doc.roundedRect(x,y-6,kw,17,2.5,2.5,'F');doc.setFontSize(8);col(mut);txt(l.toUpperCase(),x+3.5,y-0.5);doc.setFont('helvetica','bold');doc.setFontSize(14);col(ink);txt(v,x+3.5,y+7.5);doc.setFont('helvetica','normal')});
+  y+=20;
+  const head=(t,extra='')=>{need(16);y+=5;doc.setFont('helvetica','bold');doc.setFontSize(12.5);col(ink);txt(t,M,y);if(extra){doc.setFont('helvetica','normal');doc.setFontSize(9.5);col(mut);txt(extra,W-M,y,{align:'right'})}doc.setDrawColor(...line);doc.setLineWidth(.3);doc.line(M,y+2,W-M,y+2);y+=8;doc.setFont('helvetica','normal')};
+  const row=(o)=>{const left=o.time?22:o.box!==undefined?7:0,tw=CW-left-(o.amt?30:0);const tl=wrap(o.title,tw,10.5),sl=o.sub?wrap(o.sub,tw,8.5):[];const h=tl.length*4.6+sl.length*3.9+2.2;need(h);
+    if(o.time){doc.setFont('helvetica','bold');doc.setFontSize(10.5);col(ink);txt(o.time,M,y)}
+    if(o.box!==undefined){doc.setDrawColor(150,150,158);doc.setLineWidth(.35);doc.rect(M,y-3.2,3.6,3.6);if(o.box){doc.setDrawColor(...ink);doc.setLineWidth(.6);doc.line(M+.7,y-1.3,M+1.6,y-.2);doc.line(M+1.6,y-.2,M+3.1,y-2.7)}}
+    doc.setFont('helvetica',o.box?'normal':'normal');doc.setFontSize(10.5);col(o.box?mut:ink);tl.forEach((l,i)=>txt(l,M+left,y+i*4.6));
+    if(o.amt){doc.setFont('helvetica','bold');col(ink);txt(o.amt,W-M,y,{align:'right'});doc.setFont('helvetica','normal')}
+    let yy=y+tl.length*4.6-.6;if(sl.length){doc.setFontSize(8.5);col(o.subColor||mut);sl.forEach((l,i)=>txt(l,M+left,yy+i*3.9));yy+=sl.length*3.9}
+    y=yy+2.6};
+  const empty=t=>{need(7);doc.setFontSize(9.5);col(mut);txt(t,M,y);y+=6};
+  // Termine
+  head('Termine heute',D.ev.length?`${D.ev.length} Termin${D.ev.length>1?'e':''}`:'');
+  D.ev.length?D.ev.forEach(e=>row({time:e.time,title:e.title,sub:[e.sub,e.dep?'Losfahren um '+e.dep+' Uhr':''].filter(Boolean).join(' · ')})):empty('Keine Termine heute.');
+  if(D.evT.length){need(8);doc.setFontSize(9);col(mut);txt('Morgen: '+D.evT.map(e=>`${e.time==='ganztägig'?'':e.time+' '}${e.title}`).join(' · '),M,y,{maxWidth:CW});y+=7}
+  if(D.muell.length){head('Müllabfuhr');D.muell.forEach(m=>row({title:m.title,sub:m.sub,subColor:acc}))}
+  // Aufgaben
+  head('Aufgaben',`${D.tasks.length} offen · ${D.doneT.length} erledigt`);
+  D.tasks.length?D.tasks.forEach(x=>row({box:false,title:x.title,sub:x.sub})):empty('Nichts offen.');
+  D.doneT.forEach(x=>row({box:true,title:x.title}));
+  // Finanzen
+  head('Finanzen',new Date().toLocaleDateString('de-DE',{month:'long',year:'numeric'}));
+  row({title:'Ausgaben diesen Monat',amt:eur(D.out),sub:`von ${eur(D.tot)} Budget · übrig ${eur(D.tot-D.out)}`});
+  row({title:'Einnahmen diesen Monat',amt:eur(D.inc)});
+  if(S.settings.balance!=null&&S.settings.balance!=='')row({title:'Kontostand',amt:eur(S.settings.balance),sub:S.settings.balanceDate?'Stand '+relDay(S.settings.balanceDate):''});
+  if(D.bills.length){need(10);doc.setFontSize(9);col(mut);txt('RECHNUNGEN (NÄCHSTE 7 TAGE)',M,y+1);y+=6;D.bills.forEach(b=>row({title:b.title,sub:b.sub,amt:b.amt,subColor:/überfällig/.test(b.sub)?[229,72,77]:mut}))}
+  if(D.subs.length){need(10);doc.setFontSize(9);col(mut);txt('ABBUCHUNGEN (NÄCHSTE 7 TAGE)',M,y+1);y+=6;D.subs.forEach(s=>row({title:s.title,sub:s.sub,amt:s.amt}))}
+  // Routinen & Gesundheit
+  head('Routinen & Gesundheit',`${D.rd} von ${D.rn} erledigt`);
+  D.routines.forEach(r=>row({box:r.done,title:r.title}));
+  if(D.h){const sl=D.h.sleepMin!=null?`${Math.floor(D.h.sleepMin/60)}:${pad(D.h.sleepMin%60)} h Schlaf`:'';row({title:[D.h.steps!=null?(+D.h.steps).toLocaleString('de-DE')+' Schritte':'',sl,D.h.workoutMin?D.h.workoutMin+' Min Training':''].filter(Boolean).join(' · ')||'Keine Gesundheitsdaten',sub:D.h.date!==today()?'Werte von '+relDay(D.h.date):''})}
+  // Einkauf & Notizen
+  if(D.shop.length){head('Einkaufsliste',`${D.shop.length} Artikel`);D.shop.forEach(s=>row({box:false,title:s}))}
+  if(D.notes.length){head('Notizen');D.notes.forEach(s=>row({title:s}))}
+  // Fußzeile
+  const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);col(mut);txt(`Life OS · Tagesbericht ${D.n.toLocaleDateString('de-DE')} · Seite ${i}/${pages}`,W/2,292,{align:'center'})}
+  return doc;
+}
+let REPORT=null;
+Object.assign(A,{
+ report(){
+  REPORT=null;
+  const D=reportData();
+  openModal(`<h2>Tagesbericht</h2><p class="muted small">${esc(D.n.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))} · ${D.ev.length} Termine · ${D.tasks.length} offene Aufgaben · ${D.bills.length} Rechnungen in den nächsten 7 Tagen${D.muell.length?' · Müll: '+esc(D.muell.map(m=>m.title).join(', ')):''}</p>
+   <p class="small" id="repState">PDF wird vorbereitet …</p>
+   <div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button><button class="btn ghost" data-act="reportOpen" id="repOpen" disabled>PDF öffnen</button><button class="btn" data-act="reportShare" id="repShare" disabled>${ic('receipt')} Teilen / Speichern</button></div>`);
+  loadJsPDF().then(()=>{try{const doc=buildPDF(),blob=doc.output('blob');REPORT={blob,name:`Tagesbericht-${today()}.pdf`};const st=$('#repState');if(st)st.textContent=`Fertig · ${doc.getNumberOfPages()} Seite${doc.getNumberOfPages()>1?'n':''}`;['#repOpen','#repShare'].forEach(s=>{const b=$(s);if(b)b.disabled=false})}catch(e){const st=$('#repState');if(st)st.textContent='Fehler: '+e.message}}).catch(()=>{const st=$('#repState');if(st)st.textContent='PDF-Baustein konnte nicht geladen werden (offline?).'})},
+ reportShare(){if(!REPORT)return;const file=new File([REPORT.blob],REPORT.name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Tagesbericht'}).catch(e=>{if(e&&e.name!=='AbortError')A.reportOpen()})}else A.reportOpen()},
+ reportOpen(){if(!REPORT)return;const url=URL.createObjectURL(REPORT.blob);const a=document.createElement('a');a.href=url;a.download=REPORT.name;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+});
+setTimeout(()=>{loadJsPDF().catch(()=>{})},4000);
 
 /* ---------- Weather (Open-Meteo, kostenlos, ohne API-Key) ---------- */
 function wInfo(c){if(c===0)return['klar','sun'];if(c<=2)return['heiter','cloud'];if(c===3)return['bedeckt','cloud'];if(c<=48)return['Nebel','fog'];if(c<=67)return['Regen','rain'];if(c<=77)return['Schnee','snow'];if(c<=82)return['Schauer','rain'];if(c<=86)return['Schnee','snow'];return['Gewitter','bolt']}
