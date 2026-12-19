@@ -66,6 +66,18 @@ h1 span{color:var(--muted);font-weight:500}
 @media (max-width:680px){.side{display:none}.app{margin-left:0;padding-left:14px;padding-right:14px}.s4,.s8{grid-column:span 12}.tall{grid-row:auto}.grid{grid-auto-rows:auto}.mtools{display:flex}.kp.hide-s{display:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px 20px;display:flex;flex-direction:column;position:relative;transition:outline .2s}
 .card.flash{outline:3px solid var(--accent);outline-offset:2px}
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 8px}
+.hgrid .v{font:600 20px/1.1 var(--disp);font-variant-numeric:tabular-nums}.hgrid .l{font-size:11.5px;color:var(--muted)}
+.sbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;height:34px;align-items:end;margin-bottom:4px}
+.sbars i{display:block;background:color-mix(in srgb,var(--ink) 22%,var(--card2));border-radius:5px;min-height:3px}.sbars i.now{background:var(--ink)}
+.rain{margin-top:8px;font-size:13.5px;font-weight:600;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:6px 10px}
+.mday{width:62px;flex:none}.mday b{display:block;font:600 14px var(--disp)}.mday span{font-size:11.5px;color:var(--muted)}
+#night{position:fixed;inset:0;z-index:45;background:#000;color:#cfcfd4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;cursor:pointer}
+#night[hidden]{display:none}
+#night .nc{font:200 clamp(90px,19vw,230px)/.9 var(--disp);letter-spacing:-.05em;color:#e6e6ea;font-variant-numeric:tabular-nums}
+#night .nd{font:500 20px var(--disp);color:#8d8d94}
+#night .nl{font-size:17px;color:#a9a9b0;max-width:640px}
+#night .nh{font-size:12px;color:#55555c;margin-top:28px}
 button,a,.kp,.card{touch-action:manipulation}
 button:active,.qa:active,.kp:active{transform:scale(.96)}
 button,.qa{transition:transform .08s ease,background .12s}
@@ -216,6 +228,8 @@ input[type=checkbox]{accent-color:var(--ink);width:18px;height:18px;flex:none}
 <script src="config.js"></script>
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
+<div id="night" hidden data-act="wake"></div>
+<input type="file" id="attachIn" accept="application/pdf,image/*" hidden>
 
 <script>
 {
@@ -236,14 +250,14 @@ const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const relDay=s=>{const n=daysUntil(s);return n===0?'heute':n===1?'morgen':n===-1?'gestern':n<0?`vor ${-n} Tagen`:n<7?`in ${n} Tagen`:dOf(s).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})};
 const fmtQ=q=>Number.isInteger(+q)?q:(+q).toLocaleString('de-DE',{maximumFractionDigits:1});
 
-const P={home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',car:'<path d="M4 16l1.6-5.2A2 2 0 0 1 7.5 9.4h9a2 2 0 0 1 1.9 1.4L20 16v3H4z"/><circle cx="8" cy="16" r=".6"/><circle cx="16" cy="16" r=".6"/>',wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>',repeat:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',cart:'<circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/><path d="M2 3h3l2.4 12h11.2L21 7H6"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',pot:'<path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M2 10h2M20 10h2M9 6.5c0-1.2 1.2-1.2 1.2-2.5M13.5 6.5c0-1.2 1.2-1.2 1.2-2.5"/>',note:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',eyeoff:'<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-2.6 3.2M6.3 7.6C4.2 9.2 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 3.9-.9"/>',left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',arrow:'<path d="M7 17L17 7M8 7h9v9"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',rain:'<path d="M7 15h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 6.5 4.3 4.3 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',snow:'<path d="M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 5.5 4.3 4.3 0 0 0 7 14z"/><path d="M8 18h.01M12 19h.01M16 18h.01"/>',bolt:'<path d="M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 5.5 4.3 4.3 0 0 0 7 14z"/><path d="M12 14l-2 4h4l-2 4"/>',fog:'<path d="M4 9h16M3 13h18M5 17h14"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 0 0-3-1.5c-1.7 0-3 1-3 2.2s1.3 1.8 3 2.1 3 1 3 2.2-1.3 2.2-3 2.2a3 3 0 0 1-3-1.5M12 6v1.8M12 16.2V18"/>',clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'};
+const P={home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',car:'<path d="M4 16l1.6-5.2A2 2 0 0 1 7.5 9.4h9a2 2 0 0 1 1.9 1.4L20 16v3H4z"/><circle cx="8" cy="16" r=".6"/><circle cx="16" cy="16" r=".6"/>',wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>',repeat:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',cart:'<circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/><path d="M2 3h3l2.4 12h11.2L21 7H6"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',pot:'<path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M2 10h2M20 10h2M9 6.5c0-1.2 1.2-1.2 1.2-2.5M13.5 6.5c0-1.2 1.2-1.2 1.2-2.5"/>',note:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',eyeoff:'<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-2.6 3.2M6.3 7.6C4.2 9.2 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 3.9-.9"/>',left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',arrow:'<path d="M7 17L17 7M8 7h9v9"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',rain:'<path d="M7 15h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 6.5 4.3 4.3 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',snow:'<path d="M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 5.5 4.3 4.3 0 0 0 7 14z"/><path d="M8 18h.01M12 19h.01M16 18h.01"/>',bolt:'<path d="M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 5.5 4.3 4.3 0 0 0 7 14z"/><path d="M12 14l-2 4h4l-2 4"/>',fog:'<path d="M4 9h16M3 13h18M5 17h14"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 0 0-3-1.5c-1.7 0-3 1-3 2.2s1.3 1.8 3 2.1 3 1 3 2.2-1.3 2.2-3 2.2a3 3 0 0 1-3-1.5M12 6v1.8M12 16.2V18"/>',clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/>',clip:'<path d="M21 11.5l-8.4 8.4a5 5 0 0 1-7.1-7.1l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]||''}</svg>`;
 
 /* ---------- State ---------- */
 const CFG=(window.LIFEOS_CONFIG&&window.LIFEOS_CONFIG.supabaseUrl&&!/DEIN-PROJEKT/.test(window.LIFEOS_CONFIG.supabaseUrl)&&!/HIER-DEN/.test(window.LIFEOS_CONFIG.supabaseAnonKey))?window.LIFEOS_CONFIG:null;
 const CLOUD=!!CFG;
 const KEY=CLOUD?'lifeos.cloud.v1':'lifeos.v1';
-const META={mobil:['s4',0],budget:['s4',0],ausgaben:['s4',1],aufgaben:['s8',0],kalender:['s4',0],rechnungen:['s4',0],abos:['s4',0],routinen:['s4',1],kochen:['s8',0],einkauf:['s4',0],notizen:['s4',0]};
+const META={mobil:['s4',0],budget:['s4',0],ausgaben:['s4',1],aufgaben:['s8',0],kalender:['s4',0],rechnungen:['s4',0],abos:['s4',0],routinen:['s4',1],kochen:['s8',0],einkauf:['s4',0],notizen:['s4',0],muell:['s4',0]};
 const ORDER=Object.keys(META);
 let S=null; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 function seed(){
@@ -261,7 +275,10 @@ function seed(){
       {id:uid(),title:'Team-Call',start:at(1,9,30),dur:30,location:'',travel:0,cal:'Arbeit'},
       {id:uid(),title:'Werkstatt – Reifenwechsel',start:at(2,8,0),dur:60,location:'Sonnenallee 200, Berlin',travel:20,cal:'Privat'},
       {id:uid(),title:'Geburtstag Lena 🎂',start:at(3,0,0),dur:0,allDay:true,location:'',travel:0,cal:'Geburtstage'},
-      {id:uid(),title:'Sport – Laufgruppe',start:at(4,18,30),dur:60,location:'Tempelhofer Feld, Berlin',travel:15,cal:'Privat'}
+      {id:uid(),title:'Sport – Laufgruppe',start:at(4,18,30),dur:60,location:'Tempelhofer Feld, Berlin',travel:15,cal:'Privat'},
+      {id:uid(),title:'Gelbe Tonne',start:at(1,0,0),dur:0,allDay:true,location:'',travel:0,cal:'Müllabfuhr'},
+      {id:uid(),title:'Restmüll',start:at(5,0,0),dur:0,allDay:true,location:'',travel:0,cal:'Müllabfuhr'},
+      {id:uid(),title:'Altpapier',start:at(9,0,0),dur:0,allDay:true,location:'',travel:0,cal:'Müllabfuhr'}
     ],
     tasks:[
       {id:uid(),title:'Steuerunterlagen sortieren',due:d(-1),prio:1,done:false,list:'Privat'},
@@ -310,6 +327,7 @@ function seed(){
       {id:uid(),name:'20 Min lesen',group:'Abend',days:[d(-1),d(-3),d(-5),d(-6)]}
     ],
     water:{date:d(0),count:3,goal:8},
+    health:[...Array(7)].map((_,i)=>({id:'health-'+d(i-6),date:d(i-6),steps:[6420,9810,4300,11250,7600,8840,5230][i],sleepMin:[412,455,390,470,430,445,402][i],workoutMin:[0,35,0,50,0,25,0][i]})),
     recipes:[
       {id:uid(),name:'Pasta Aglio e Olio',min:15,serv:2,tags:['veg','günstig','wenige'],fav:true,ing:[{n:'Spaghetti',q:250,u:'g'},{n:'Knoblauch',q:3,u:'Zehen'},{n:'Olivenöl',q:4,u:'EL'},{n:'Chili',q:1,u:''},{n:'Petersilie',q:1,u:'Bund'}],steps:['Pasta in Salzwasser kochen.','Knoblauch und Chili in Öl sanft anbraten.','Pasta mit etwas Kochwasser untermischen, Petersilie drüber.']},
       {id:uid(),name:'Shakshuka',min:20,serv:2,tags:['veg','günstig'],fav:false,ing:[{n:'Eier',q:4,u:''},{n:'Tomaten (Dose)',q:400,u:'g'},{n:'Paprika',q:1,u:''},{n:'Zwiebel',q:1,u:''},{n:'Feta',q:100,u:'g'}],steps:['Zwiebel und Paprika anbraten.','Tomaten dazu, 8 Min köcheln.','Mulden formen, Eier hinein, zugedeckt stocken lassen, Feta drüber.']},
@@ -323,9 +341,9 @@ function seed(){
   };
 }
 
-function emptyState(){const s=seed();for(const k of ['events','tasks','tx','subs','bills','shopping','notes'])s[k]=[];s.routines.forEach(r=>r.days=[]);s.water.count=0;return s}
+function emptyState(){const s=seed();for(const k of ['events','tasks','tx','subs','bills','shopping','notes','health'])s[k]=[];s.routines.forEach(r=>r.days=[]);s.water.count=0;return s}
 if(!S||!S.widgets) S=CLOUD?emptyState():seed();
-function migrate(){if(S.settings&&S.settings.city==='Berlin'&&+S.settings.lat===52.52&&!S.settings.cityChosen)Object.assign(S.settings,{city:'Kronach',lat:50.2412,lon:11.3280,cityChosen:true});const o=S.widgets.order;if(o.includes('finanzen')||!o.includes('budget')){S.widgets.order=[...ORDER];S.widgets.hidden=S.widgets.hidden.filter(k=>META[k])}
+function migrate(){['events','tasks','tx','subs','bills','shopping','routines','recipes','notes','health'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});if(!S.settings.night)S.settings.night={on:true,from:'22:00',to:'06:30'};if(S.settings&&S.settings.city==='Berlin'&&+S.settings.lat===52.52&&!S.settings.cityChosen)Object.assign(S.settings,{city:'Kronach',lat:50.2412,lon:11.3280,cityChosen:true});const o=S.widgets.order;if(o.includes('finanzen')||!o.includes('budget')){S.widgets.order=[...ORDER];S.widgets.hidden=S.widgets.hidden.filter(k=>META[k])}
   ORDER.forEach(k=>{if(!S.widgets.order.includes(k))S.widgets.order.push(k)});S.widgets.order=S.widgets.order.filter(k=>META[k])}
 migrate();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(CLOUD)schedulePush()}
@@ -368,6 +386,7 @@ const W={
    <div class="hbig">${hm(dep)}<small>Uhr</small></div>
    <div style="font:600 17px var(--disp)">${when}</div>
    <div class="lbl">${esc(e.location)} · ${e.travel||0} Min Fahrt${e.travelAuto&&!e.travelManual?' (berechnet)':''} + ${S.settings.buffer} Min Puffer</div>
+   ${rainLine(e,dep)}
    <div class="mrow"><a class="wbtn" href="${mapsUrl(e.location)}" target="_blank" rel="noopener">${ic('map')} Apple Karten</a><span class="wghost"><button data-act="travel" data-id="${e.id}" data-v="-5" aria-label="Fahrzeit kürzer">−</button><b>${e.travel} Min</b><button data-act="travel" data-id="${e.id}" data-v="5" aria-label="Fahrzeit länger">+</button></span></div>
    <div class="dash" style="margin-top:16px">${[...Array(seg)].map((_,i)=>`<i class="${i<on?'':'off'}"></i>`).join('')}</div>`}},
  budget:{name:'Budget',cls(){const out=sumOut(monthTx());return out>S.budget.total?'mesh m-red':'mesh m-green'},render(k){
@@ -415,7 +434,7 @@ const W={
    return head(k,'Termine',`${n} heute · nächste 7 Tage`,'newEvent')+`<div class="week">${strip}</div><div class="list">${list}</div>`}},
  rechnungen:{name:'Rechnungen',render(k){
    const open=S.bills.filter(b=>!b.paid).sort((a,b)=>a.due<b.due?-1:1),sum=open.reduce((a,b)=>a+ +b.amount,0);
-   const rows=open.length?open.map(b=>{const st=billStatus(b),n=daysUntil(b.due);return `<div class="row"><button class="cb" data-act="payBill" data-id="${b.id}" title="Als bezahlt markieren"></button><div class="main"><div class="tt">${esc(b.vendor)}</div><div class="sub"><span class="dot ${st==='überfällig'?'d-bad':n<=3?'d-warn':''}"></span>${st==='überfällig'?'Überfällig · '+relDay(b.due):'Fällig '+relDay(b.due)}</div></div><span class="val">${eur(b.amount)}</span></div>`}).join(''):'<div class="empty">Keine offenen Rechnungen</div>';
+   const rows=open.length?open.map(b=>{const st=billStatus(b),n=daysUntil(b.due);return `<div class="row"><button class="cb" data-act="payBill" data-id="${b.id}" title="Als bezahlt markieren"></button><div class="main"><div class="tt">${esc(b.vendor)}</div><div class="sub"><span class="dot ${st==='überfällig'?'d-bad':n<=3?'d-warn':''}"></span>${st==='überfällig'?'Überfällig · '+relDay(b.due):'Fällig '+relDay(b.due)}</div></div><span class="val">${eur(b.amount)}</span>${CLOUD?`<button class="rb" data-act="${b.file?'openBeleg':'attachBeleg'}" data-id="${b.id}" title="${b.file?'Beleg ansehen':'Beleg anhängen'}" style="${b.file?'color:var(--ink)':''}">${ic(b.file?'receipt':'clip')}</button>`:''}</div>`}).join(''):'<div class="empty">Keine offenen Rechnungen</div>';
    return head(k,'Offene Rechnungen','Haken setzen = bezahlt','newBill')+`<div class="big" style="font-size:34px;margin-bottom:6px">${eur(sum)}<small>${open.length} offen</small></div><div class="list">${rows}</div>`}},
  abos:{name:'Abonnements',render(k){
    const act=S.subs.filter(s=>s.active),mo=act.reduce((a,s)=>a+subMonthly(s),0);
@@ -431,6 +450,7 @@ const W={
    <div class="days7">${last7}</div>
    <div class="grp">Wasser · ${w.count}/${w.goal} Gläser</div>
    <div class="water"><button class="chip" data-act="water" data-v="-1" aria-label="Glas weniger">−</button><div class="drops">${[...Array(w.goal)].map((_,i)=>`<i class="${i<w.count?'f':''}"></i>`).join('')}</div><button class="chip" data-act="water" data-v="1" aria-label="Glas mehr">+</button></div>
+   ${healthBlock()}
    <div class="list" style="max-height:none">${groups}</div>`}},
  kochen:{name:'Was koche ich heute?',render(k){
    const F=[['15','≤ 15 Min',r=>r.min<=15],['20','≤ 20 Min',r=>r.min<=20],['30','≤ 30 Min',r=>r.min<=30],['veg','Vegetarisch',r=>r.tags.includes('veg')],['fleisch','Fleisch',r=>r.tags.includes('fleisch')],['fisch','Fisch',r=>r.tags.includes('fisch')],['günstig','Günstig',r=>r.tags.includes('günstig')],['wenige','Wenige Zutaten',r=>r.tags.includes('wenige')||r.ing.length<=4],['fav','Favoriten',r=>r.fav]];
@@ -441,6 +461,11 @@ const W={
    const items=[...S.shopping].sort((a,b)=>a.done-b.done),open=S.shopping.filter(x=>!x.done).length,dn=S.shopping.length-open;
    const rows=items.length?items.map(x=>`<div class="row ${x.done?'done':''}" style="padding:7px 0"><button class="cb ${x.done?'on':''}" data-act="toggleShop" data-id="${x.id}">${x.done?ic('check'):''}</button><div class="main"><div class="tt">${esc(x.name)}</div></div><span class="small muted">${x.q?fmtQ(x.q)+(x.u?' '+esc(x.u):''):''}</span></div>`).join(''):'<div class="empty">Liste ist leer</div>';
    return head(k,'Einkaufsliste',`${open} offen${dn?` · <button class="muted" style="text-decoration:underline" data-act="clearShop">${dn} erledigte entfernen</button>`:''}`,'newShop')+`<div class="list">${rows}</div><div class="quickadd"><input id="shopIn" placeholder="z. B. 2 Zitronen" data-enter="quickShop" enterkeyhint="done"><button data-act="quickShop" aria-label="Hinzufügen">${ic('plus')}</button></div>`}},
+ muell:{name:'Müllabfuhr',render(k){
+   const up=muellEvents().filter(e=>daysUntil(iso(evDate(e)))>=0).slice(0,6);
+   const lbl=d=>{const n=daysUntil(d);return n===0?'Heute':n===1?'Morgen':WD[dOf(d).getDay()]+' '+dOf(d).getDate()+'.'+(dOf(d).getMonth()+1)+'.'};
+   const rows=up.length?up.map(e=>{const d=iso(evDate(e)),n=daysUntil(d);return `<div class="row"><div class="mday"><b>${lbl(d)}</b><span>${n>1?'in '+n+' Tagen':''}</span></div><span class="dot ${n<=1?'d-acc':''}"></span><div class="main"><div class="tt">${esc(e.title)}</div>${n===1?'<div class="sub">heute Abend rausstellen</div>':''}</div></div>`}).join(''):`<div class="empty">Keine Abholtermine gefunden.<br><span class="small">Unter Verbindungen die Kalender-Adresse deines Müllkalenders eintragen – oder die Termine aus der Abfall-App in deinen iCloud-Kalender übertragen.</span></div>`;
+   return head(k,'Müllabfuhr',up[0]?`Nächste: ${lbl(iso(evDate(up[0])))}`:'Abholtermine','conn')+`<div class="list">${rows}</div>`}},
  notizen:{name:'Notizen',render(k){
    const rows=S.notes.length?[...S.notes].reverse().map(n=>`<div class="row"><div class="main"><div style="white-space:pre-wrap">${esc(n.text)}</div><div class="sub">${relDay(n.date)}</div></div><button class="muted" data-act="delNote" data-id="${n.id}" aria-label="Löschen">${ic('trash')}</button></div>`).join(''):'<div class="empty">Noch keine Notizen</div>';
    return head(k,'Notizen','⌘/Strg + Enter speichert','focusNote')+`<textarea class="note" id="noteIn" placeholder="Gedanke festhalten …"></textarea><button class="btn small" style="align-self:flex-end;margin:8px 0" data-act="saveNote">Speichern</button><div class="list">${rows}</div>`}}
@@ -465,7 +490,7 @@ function renderHeader(){const n=new Date(),h=n.getHours();
   const ev=eventsOn(today()).length,od=S.tasks.filter(x=>!x.done&&x.due&&daysUntil(x.due)<0).length+S.bills.filter(b=>billStatus(b)==='überfällig').length;
   const out=sumOut(monthTx());
   const kp=(i,l,v,c='',w='')=>`<${w?'button':'div'} class="kp ${c}"${w?` data-act="goto" data-w="${w}"`:''}><span class="c">${ic(i)}</span><div><div class="l">${l}</div><div class="v">${v}</div></div></${w?'button':'div'}>`;
-  $('#kpis').innerHTML=kp('clock','Uhrzeit',hm(n))+kp(WX?WX.icon:'cloud',esc(S.settings.city),WX?`${WX.t}°<small> ${WX.txt}</small>`:'—<small> offline</small>')+kp('cal','Termine',`${ev}<small> heute</small>`,'','kalender')+`<button style="text-align:left" data-act="conn">${kp('repeat','Sync',SYNC.state==='demo'?'Demo':SYNC.state==='ok'?hm(SYNC.at):SYNC.state==='offline'?'offline':SYNC.state==='fehler'?'<span style="color:var(--bad)">Fehler</span>':'…')}</button>`+kp('alert','Überfällig',`${od}`,'hide-s','aufgaben')+kp('coin','Ausgaben',eur0(out),'hide-s','ausgaben')+`<div class="kp date hide-s"><div class="v">${n.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</div><div class="s">Tagesbericht</div></div><div class="mtools"><button data-act="conn" aria-label="Verbindungen">${ic('link')}</button><button data-act="editMode" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" aria-label="Hell oder dunkel">${ic('moon')}</button><button data-act="settings" aria-label="Einstellungen">${ic('gear')}</button></div>`}
+  $('#kpis').innerHTML=kp('clock','Uhrzeit',hm(n))+kp(WX?WX.icon:'cloud',esc(S.settings.city),WX?`${WX.t}°<small> ${WX.txt}</small>`:'—<small> offline</small>')+kp('cal','Termine',`${ev}<small> heute</small>`,'','kalender')+`<button style="text-align:left" data-act="conn">${kp('repeat','Sync',SYNC.state==='demo'?'Demo':SYNC.state==='ok'?hm(SYNC.at):SYNC.state==='offline'?'offline':SYNC.state==='fehler'?'<span style="color:var(--bad)">Fehler</span>':'…')}</button>`+(()=>{const m=muellEvents().filter(e=>daysUntil(iso(evDate(e)))===1);return m.length?kp('trash','Müll morgen',esc(m.map(e=>e.title).join(', ')),'','muell'):''})()+kp('alert','Überfällig',`${od}`,'hide-s','aufgaben')+kp('coin','Ausgaben',eur0(out),'hide-s','ausgaben')+`<div class="kp date hide-s"><div class="v">${n.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</div><div class="s">Tagesbericht</div></div><div class="mtools"><button data-act="conn" aria-label="Verbindungen">${ic('link')}</button><button data-act="editMode" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" aria-label="Hell oder dunkel">${ic('moon')}</button><button data-act="settings" aria-label="Einstellungen">${ic('gear')}</button></div>`}
 const QA=[['newTask','Aufgabe','check',1],['newEvent','Termin','cal'],['newTx','Ausgabe','coin'],['newBill','Rechnung','receipt'],['newShop','Einkauf','cart'],['gotoRecipes','Rezept','pot'],['route','Route','map'],['focusNote','Notiz','note']];
 function renderStatic(){$('#quick').innerHTML=QA.map(([a,l,i,p])=>`<button class="qa ${p?'primary':''}" data-act="${a}">${ic(p?'plus':i)}${l}</button>`).join('')}
 const HTMLC={};
@@ -518,7 +543,7 @@ const A={
  travel(d){const e=S.events.find(x=>x.id===d.id);e.travel=Math.max(0,(+e.travel||0)+ +d.v);e.travelManual=true;e.travelFor=e.location;render()},
  route(){const e=nextTrip();form('Route planen',[{k:'to',l:'Ziel',v:e?e.location:'',req:1,ph:'Adresse oder Ort'}],d=>{openModal(`<h2>Route bereit</h2><p class="muted">${esc(d.to)}</p><div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button><a class="btn" href="${mapsUrl(d.to)}" target="_blank" rel="noopener">${ic('map')} In Apple Karten öffnen</a></div>`);return false})},
  newTx(){form('Buchung erfassen',[[{k:'type',l:'Art',t:'select',o:['Ausgabe','Einnahme'],v:'Ausgabe'},{k:'amount',l:'Betrag (€)',t:'number',req:1}],[{k:'cat',l:'Kategorie',t:'select',o:[...Object.keys(S.budget.cats),'Gehalt','Fixkosten'],v:'Lebensmittel'},{k:'date',l:'Datum',t:'date',v:today()}],{k:'desc',l:'Beschreibung'}],d=>{const a=parseFloat(d.amount);if(!(a>0)){toast('Bitte gültigen Betrag eingeben');return false}S.tx.push({id:uid(),type:d.type==='Einnahme'?'in':'out',amount:a,cat:d.cat,date:d.date,desc:d.desc});toast('Gespeichert')})},
- newBill(){form('Rechnung hinzufügen',[{k:'vendor',l:'Anbieter',req:1},[{k:'amount',l:'Betrag (€)',t:'number',req:1},{k:'due',l:'Zahlungsfrist',t:'date',v:iso(addDays(new Date(),14))}],{k:'cat',l:'Kategorie',t:'select',o:['Fixkosten','Versicherung','Haushalt','Internet','Sonstiges'],v:'Sonstiges'},{k:'note',l:'Notiz',t:'textarea'}],d=>{S.bills.push({id:uid(),vendor:d.vendor,amount:parseFloat(d.amount)||0,due:d.due,cat:d.cat,note:d.note,paid:false})},`<p class="small muted">PDF-Upload folgt mit dem Speicher-Backend (Phase 3).</p>`)},
+ newBill(){form('Rechnung hinzufügen',[{k:'vendor',l:'Anbieter',req:1},[{k:'amount',l:'Betrag (€)',t:'number',req:1},{k:'due',l:'Zahlungsfrist',t:'date',v:iso(addDays(new Date(),14))}],{k:'cat',l:'Kategorie',t:'select',o:['Fixkosten','Versicherung','Haushalt','Internet','Sonstiges'],v:'Sonstiges'},{k:'note',l:'Notiz',t:'textarea'}],d=>{const b={id:uid(),vendor:d.vendor,amount:parseFloat(d.amount)||0,due:d.due,cat:d.cat,note:d.note,paid:false};S.bills.push(b);const f=$('#f-file')&&$('#f-file').files[0];if(f)setTimeout(()=>uploadBeleg(b,f),50)},CLOUD?`<div class="field"><label for="f-file">Beleg – PDF oder Foto (optional)</label><input id="f-file" type="file" accept="application/pdf,image/*"></div>`:`<p class="small muted">Belege (PDF/Foto) gibt es in der verbundenen App.</p>`)},
  payBill(d){const b=S.bills.find(x=>x.id===d.id);b.paid=true;b.paidOn=today();toast(`${b.vendor} als bezahlt markiert`);render()},
  newSub(){form('Abonnement hinzufügen',[{k:'name',l:'Name',req:1},[{k:'price',l:'Preis (€)',t:'number',req:1},{k:'interval',l:'Intervall',t:'select',o:['monatlich','jährlich','quartalsweise','wöchentlich'],v:'monatlich'}],[{k:'next',l:'Nächste Abbuchung',t:'date',v:today()},{k:'notice',l:'Kündigungsfrist',v:'jederzeit'}],[{k:'cat',l:'Kategorie',t:'select',o:['Streaming','Software','Cloud','Mitgliedschaft','Sonstiges'],v:'Streaming'},{k:'url',l:'Kündigungslink',t:'url',ph:'https://'}]],d=>{S.subs.push({id:uid(),name:d.name,price:parseFloat(d.price)||0,interval:d.interval,next:d.next,notice:d.notice,cat:d.cat,url:d.url,active:true})})},
  subMenu(d){const s=S.subs.find(x=>x.id===d.id),r=(a,b)=>`<div class="row"><div class="main muted">${a}</div><b>${b}</b></div>`;openModal(`<h2>${esc(s.name)}</h2>${r('Preis',eur(s.price)+' '+esc(s.interval))}${r('≙ pro Monat',eur(subMonthly(s)))}${r('Nächste Abbuchung',s.active?relDay(subNext(s)):'–')}${r('Kündigungsfrist',esc(s.notice||'–'))}${r('Kategorie',esc(s.cat))}<div class="mfoot">${s.url?`<a class="btn ghost" href="${esc(s.url)}" target="_blank" rel="noopener">Kündigungsseite</a>`:''}<button class="btn ghost" data-act="delSub" data-id="${s.id}">Löschen</button><button class="btn" data-act="toggleSub" data-id="${s.id}">${s.active?'Als gekündigt markieren':'Reaktivieren'}</button></div>`)},
@@ -543,7 +568,7 @@ const A={
  focusNote(){flash('notizen');setTimeout(()=>{const el=$('#noteIn');el&&el.focus()},300)},
  saveNote(){const el=$('#noteIn'),v=el.value.trim();if(!v)return;el.value='';S.notes.push({id:uid(),text:v,date:today()});render()},
  delNote(d){S.notes=S.notes.filter(x=>x.id!==d.id);render()},
- settings(){form('Einstellungen',[{k:'name',l:'Dein Name (Begrüßung)',v:S.settings.name},{k:'city',l:'Ort fürs Wetter',v:S.settings.city},[{k:'buffer',l:'Puffer vor Abfahrt (Min)',t:'number',v:S.settings.buffer},{k:'budget',l:'Monatsbudget (€)',t:'number',v:S.budget.total}],{k:'theme',l:'Darstellung',t:'select',o:['auto','light','dark'],v:S.settings.theme},{k:'balance',l:'Kontostand (manuell, optional)',t:'number',v:S.settings.balance??''}],d=>{const cc=d.city.trim()!==S.settings.city;Object.assign(S.settings,{name:d.name.trim(),city:d.city.trim(),buffer:+d.buffer||0,theme:d.theme,cityChosen:true});if(String(d.balance).trim()!==String(S.settings.balance??'')){S.settings.balance=d.balance===''?null:+d.balance;S.settings.balanceDate=today()}S.budget.total=+d.budget||S.budget.total;applyTheme();if(cc)geocode(S.settings.city)},
+ settings(){form('Einstellungen',[{k:'name',l:'Dein Name (Begrüßung)',v:S.settings.name},{k:'city',l:'Ort fürs Wetter',v:S.settings.city},[{k:'buffer',l:'Puffer vor Abfahrt (Min)',t:'number',v:S.settings.buffer},{k:'budget',l:'Monatsbudget (€)',t:'number',v:S.budget.total}],{k:'theme',l:'Darstellung',t:'select',o:['auto','light','dark'],v:S.settings.theme},{k:'balance',l:'Kontostand (manuell, optional)',t:'number',v:S.settings.balance??''},[{k:'nightOn',l:'Nachtmodus',t:'select',o:['an','aus'],v:S.settings.night.on===false?'aus':'an'},{k:'wake',l:'Bildschirm anlassen (dieses Gerät)',t:'select',o:['nein','ja'],v:localStorage.getItem('lifeos.wake')==='1'?'ja':'nein'}],[{k:'nightFrom',l:'Nachtmodus ab',t:'time',v:S.settings.night.from},{k:'nightTo',l:'Nachtmodus bis',t:'time',v:S.settings.night.to}]],d=>{S.settings.night={on:d.nightOn!=='aus',from:d.nightFrom||'22:00',to:d.nightTo||'06:30'};try{localStorage.setItem('lifeos.wake',d.wake==='ja'?'1':'0')}catch(_){}if(d.wake==='ja')wakeOn();else wakeOff();const cc=d.city.trim()!==S.settings.city;Object.assign(S.settings,{name:d.name.trim(),city:d.city.trim(),buffer:+d.buffer||0,theme:d.theme,cityChosen:true});if(String(d.balance).trim()!==String(S.settings.balance??'')){S.settings.balance=d.balance===''?null:+d.balance;S.settings.balanceDate=today()}S.budget.total=+d.budget||S.budget.total;applyTheme();if(cc)geocode(S.settings.city)},
   `<div class="mfoot" style="justify-content:flex-start"><button type="button" class="btn small ghost" data-act="conn">Verbindungen</button><button type="button" class="btn small ghost" data-act="csvImport">Bank-CSV importieren</button><button type="button" class="btn small ghost" data-act="exportData">Daten exportieren</button>${CLOUD?'<button type="button" class="btn small ghost" data-act="logout">Abmelden</button>':''}<label class="btn small ghost" style="cursor:pointer">Importieren<input type="file" accept="application/json" id="importIn" hidden></label><button type="button" class="btn small ghost" data-act="resetData" style="color:var(--bad)">Beispieldaten laden</button></div>`)},
  exportData(){openModal(`<h2>Daten exportieren</h2><p class="small muted">Kopiere den Inhalt und speichere ihn als .json-Datei.</p><textarea class="note" style="height:260px;font:12px var(--mono)" readonly id="expOut">${esc(JSON.stringify(S,null,2))}</textarea><div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button><button class="btn" data-act="copyExport">Kopieren</button></div>`)},
  copyExport(){navigator.clipboard.writeText($('#expOut').value).then(()=>toast('In die Zwischenablage kopiert'),()=>{$('#expOut').select();toast('Bitte manuell kopieren')})},
@@ -556,7 +581,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.ke
 document.addEventListener('change',e=>{if(e.target.id==='importIn'&&e.target.files[0]){e.target.files[0].text().then(t=>{try{const d=JSON.parse(t);if(!d.widgets)throw 0;S=d;migrate();closeModal();applyTheme();render();loadWeather();toast('Import erfolgreich')}catch(_){toast('Ungültige Datei')}})}});
 
 /* ---------- Cloud-Sync (Supabase) ---------- */
-const KIND={events:'event',tasks:'task',tx:'tx',subs:'sub',bills:'bill',shopping:'shop',routines:'routine',recipes:'recipe',notes:'note'};
+const KIND={events:'event',tasks:'task',tx:'tx',subs:'sub',bills:'bill',shopping:'shop',routines:'routine',recipes:'recipe',notes:'note',health:'health'};
 const COLL=Object.fromEntries(Object.entries(KIND).map(([c,k])=>[k,c]));
 const SKEY='lifeos.cloud.synced',SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.0';
 let sb=null,USER=null,SYNCED={},pushTimer=null,pullTimer=null,pushing=null;
@@ -661,17 +686,23 @@ const relTime=iso=>{const m=Math.round((Date.now()-Date.parse(iso))/60000);retur
 /* ---------- Verbindungen ---------- */
 Object.assign(A,{
  conn(){
+  if(CLOUD&&USER&&!UI.vapid)callFn('notify',{action:'key'}).then(r=>{UI.vapid=r.publicKey}).catch(()=>{});
   if(!CLOUD){openModal(`<h2>Verbindungen</h2><p>Diese Vorschau läuft ohne Server. Sobald Life OS nach der Anleitung eingerichtet ist, verbindest du hier deinen iCloud-Kalender, Microsoft To Do und die automatische Fahrzeit.</p><p class="small muted">Der CSV-Import für Bankumsätze funktioniert schon hier.</p><div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button><button class="btn" data-act="csvImport">Bank-CSV importieren</button></div>`);return}
   const s=S.settings,st=p=>STATUS[p]||{},meta=p=>st(p).meta||{};
   const line=(p,name,i)=>{const x=st(p);return `<div class="row"><span class="ico">${ic(i)}</span><div class="main"><div class="tt">${name}</div><div class="sub" style="white-space:normal"><span class="dot ${x.ok===true?'d-ok':x.ok===false?'d-bad':''}"></span>${x.last_run?esc(x.message||'')+' · '+relTime(x.last_run):'Noch nicht synchronisiert'}</div></div></div>`};
   const cals=meta('icloud').calendars||[],ms=meta('mstodo').connected;
-  openModal(`<h2>Verbindungen</h2>${line('icloud','iCloud-Kalender','cal')}${line('reminders','Apple Erinnerungen · Kurzbefehl','check')}${STATUS.mstodo?line('mstodo','Microsoft To Do','check'):''}${line('route','Fahrzeit · OpenRouteService','car')}
+  openModal(`<h2>Verbindungen</h2>${line('icloud','iCloud-Kalender','cal')}${line('reminders','Apple Erinnerungen · Kurzbefehl','check')}${line('health','Apple Health · Kurzbefehl','heart')}${STATUS.mstodo?line('mstodo','Microsoft To Do','check'):''}${line('route','Fahrzeit · OpenRouteService','car')}
   <div class="mfoot" style="justify-content:flex-start"><button class="btn small" data-act="syncAll">Jetzt synchronisieren</button><button class="btn small ghost" data-act="runShortcut">Erinnerungen abgleichen</button>${STATUS.mstodo?`<button class="btn small ghost" data-act="msConnect">${ms?'To Do neu verbinden':'Microsoft To Do verbinden'}</button>`:''}${ms?'<button class="btn small ghost" data-act="msDisconnect">To Do trennen</button>':''}</div>
   <div class="grp" style="margin-top:18px">Fahrzeit</div>
   <div class="field"><label for="c-home">Startadresse (Zuhause)</label><input id="c-home" value="${esc(s.home||'')}" placeholder="Straße Nr., PLZ Ort"></div>
   <div class="frow"><div class="field"><label for="c-traffic">Verkehrsaufschlag in %</label><input id="c-traffic" inputmode="numeric" value="${esc(s.trafficPct??15)}"></div><div class="field"><label for="c-buffer">Puffer vor Abfahrt (Min)</label><input id="c-buffer" inputmode="numeric" value="${esc(s.buffer??10)}"></div></div>
   <div class="grp">Kalender</div>
   ${cals.length?`<div class="field"><label for="c-target">Neue Termine speichern in</label><select id="c-target">${cals.map(c=>`<option ${c.name===(s.icloudTarget||meta('icloud').target)?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div class="lbl">Im Dashboard anzeigen</div>${cals.map(c=>`<label class="row" style="padding:7px 0;cursor:pointer"><input type="checkbox" class="c-cal" value="${esc(c.name)}" ${(s.hiddenCals||[]).includes(c.name)?'':'checked'}><span class="dot" style="background:${esc(c.color||'#888')}"></span>${esc(c.name)}</label>`).join('')}`:'<p class="small muted">Deine Kalender erscheinen hier nach der ersten Synchronisation.</p>'}
+  <div class="field" style="margin-top:10px"><label for="c-ics">Müllkalender / Kalender-Abo (Adresse, optional)</label><input id="c-ics" value="${esc(((s.icsFeeds||[])[0]||{}).url||'')}" placeholder="https://… oder webcal://… (.ics)"></div>
+  <div class="grp">Benachrichtigungen</div>
+  <div class="small muted" style="margin-bottom:6px">${pushStateText()}</div>
+  <div class="mfoot" style="justify-content:flex-start;margin-top:0"><button class="btn small" data-act="pushOn">Auf diesem Gerät aktivieren</button><button class="btn small ghost" data-act="pushTest">Test senden</button></div>
+  ${[['dep','15 Min vor der Abfahrt (mit Regen-Hinweis)'],['bills','Rechnungen am Vortag und Fälligkeitstag'],['subs','Abo-Abbuchung am Vortag'],['muell','Müllabfuhr am Vorabend (18 Uhr)'],['morning','Morgenübersicht (ab 7 Uhr)']].map(([k,l])=>`<label class="row" style="padding:6px 0;cursor:pointer"><input type="checkbox" class="c-push" value="${k}" ${(s.push||{})[k]===false?'':'checked'}>${l}</label>`).join('')}
   <div class="grp">Aufgaben</div>
   <label class="row" style="padding:7px 0;cursor:pointer"><input type="checkbox" id="c-rempush" ${s.remPushNew!==false?'checked':''}>Neue Aufgaben aus Life OS auch in Apple Erinnerungen anlegen</label>${STATUS.mstodo?`<label class="row" style="padding:7px 0;cursor:pointer"><input type="checkbox" id="c-mspush" ${s.msPushNew!==false?'checked':''}>Neue Aufgaben aus Life OS auch in Microsoft To Do anlegen</label>`:''}
   <div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button><button class="btn" data-act="saveConn">Speichern</button></div>`)},
@@ -682,6 +713,10 @@ Object.assign(A,{
   const boxes=[...document.querySelectorAll('.c-cal')];if(boxes.length)s.hiddenCals=boxes.filter(b=>!b.checked).map(b=>b.value);
   if($('#c-mspush'))s.msPushNew=$('#c-mspush').checked;
   s.remPushNew=$('#c-rempush').checked;
+  s.push=Object.fromEntries([...document.querySelectorAll('.c-push')].map(b=>[b.value,b.checked]));
+  const icsNew=$('#c-ics').value.trim(),icsOld=((s.icsFeeds||[])[0]||{}).url||'';
+  s.icsFeeds=icsNew?[{name:'Müllabfuhr',url:icsNew}]:[];
+  if(icsNew!==icsOld)setTimeout(()=>bg('icloud-calendar'),300);
   closeModal();render();toast('Gespeichert');
   if(s.home&&s.home!==oldHome)bg('route-time');
  },
@@ -760,19 +795,111 @@ document.addEventListener('change',async e=>{
   csvModal();
 });
 
+/* ---------- Gesundheit ---------- */
+function healthBlock(){
+  const H=S.health||[];
+  if(!H.length)return CLOUD?`<div class="grp">Gesundheit</div><div class="small muted">Noch keine Daten – Kurzbefehl „Life OS Gesundheit“ einrichten.</div>`:'';
+  const hs=[...H].sort((a,b)=>a.date<b.date?1:-1),h0=H.find(x=>x.date===today())||hs[0];
+  const days=[...Array(7)].map((_,i)=>iso(addDays(new Date(),i-6))),st=days.map(d=>+((H.find(x=>x.date===d)||{}).steps||0)),mx=Math.max(...st,1);
+  const wk=H.filter(x=>daysUntil(x.date)>-7).reduce((a,x)=>a+(+x.workoutMin||0),0);
+  const sl=h0&&h0.sleepMin!=null?`${Math.floor(h0.sleepMin/60)}:${pad(h0.sleepMin%60)}`:'–';
+  return `<div class="grp">Gesundheit${h0&&h0.date!==today()?' · '+relDay(h0.date):''}</div>
+   <div class="hgrid"><div><div class="v">${h0&&h0.steps!=null?(+h0.steps).toLocaleString('de-DE'):'–'}</div><div class="l">Schritte</div></div><div><div class="v">${sl}</div><div class="l">Std. Schlaf</div></div><div><div class="v">${wk}</div><div class="l">Min Training · 7 T.</div></div></div>
+   <div class="sbars">${st.map((v,i)=>`<i class="${i===6?'now':''}" style="height:${v?Math.max(8,v/mx*100):0}%" title="${days[i]}: ${v.toLocaleString('de-DE')} Schritte"></i>`).join('')}</div>`}
+
+/* ---------- Regen (stündliche Vorhersage, Open-Meteo) ---------- */
+const HOURLY={};
+function rainAt(lat,lon,t){const k=(+lat).toFixed(2)+','+(+lon).toFixed(2),c=HOURLY[k];
+  if(!c||Date.now()-c.at>45*60000){if(!c||!c.loading){HOURLY[k]={...(c||{}),loading:true,at:c?c.at:0};fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=precipitation_probability&forecast_days=2&timeformat=unixtime&timezone=UTC`).then(r=>r.json()).then(j=>{HOURLY[k]={t:j.hourly.time,p:j.hourly.precipitation_probability,at:Date.now()};renderOne('mobil')}).catch(()=>{HOURLY[k]={t:[],p:[],at:Date.now()}})}if(!c||!c.t)return null}
+  const s=t.getTime()/1000;let b=-1;for(let i=0;i<c.t.length;i++)if(b<0||Math.abs(c.t[i]-s)<Math.abs(c.t[b]-s))b=i;return b<0?null:c.p[b]}
+function rainLine(e,dep){const lat=e.destLat??S.settings.lat,lon=e.destLon??S.settings.lon;if(lat==null)return'';
+  const p=Math.max(rainAt(lat,lon,dep)??-1,rainAt(lat,lon,evDate(e))??-1);if(p<0)return'';
+  return p>=40?`<div class="rain">☔ ${p} % Regen – Schirm mitnehmen</div>`:`<div class="lbl" style="margin-top:6px">Trocken erwartet (${p} % Regen)</div>`}
+
+/* ---------- Müllabfuhr ---------- */
+const MUELL_RE=/m[üu]ll|tonne|abfall|wertstoff|altpapier|papier|gelbe?r? sack|bio(tonne|müll)|restm|sperrm|gr[üu]ngut|schadstoff/i;
+function muellEvents(){return S.events.filter(e=>MUELL_RE.test(e.title||'')||MUELL_RE.test(e.cal||'')).sort((a,b)=>evDate(a)-evDate(b))}
+
+/* ---------- Push-Benachrichtigungen ---------- */
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function pushStateText(){
+  if(!CLOUD)return'Push gibt es in der verbundenen App.';
+  if(isIOS()&&!isStandalone())return'Auf iPhone/iPad zuerst Life OS über Teilen → „Zum Home-Bildschirm“ hinzufügen und von dort öffnen.';
+  if(!('Notification' in window)||!('PushManager' in window))return'Dieser Browser unterstützt keine Push-Nachrichten.';
+  if(Notification.permission==='denied')return'Benachrichtigungen sind blockiert – in den Geräte-Einstellungen für Life OS erlauben.';
+  return Notification.permission==='granted'&&localStorage.getItem('lifeos.push')==='1'?'✓ Auf diesem Gerät aktiv.':'Auf diesem Gerät noch nicht aktiv.'}
+const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+Object.assign(A,{
+ async pushOn(){
+  if(!CLOUD||!USER){toast('Nur in der verbundenen App');return}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){toast(isIOS()&&!isStandalone()?'Erst zum Home-Bildschirm hinzufügen und von dort öffnen':'Dieser Browser kann keine Push-Nachrichten');return}
+  if(!UI.vapid){toast('Einen Moment … dann bitte nochmal tippen');try{UI.vapid=(await callFn('notify',{action:'key'})).publicKey}catch(e){toast(e.message)}return}
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){toast('Nicht erlaubt – in den Einstellungen änderbar');A.conn();return}
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(UI.vapid)});
+    await callFn('notify',{action:'subscribe',subscription:sub.toJSON(),device:(navigator.userAgent.match(/iPad|iPhone|Macintosh|Windows|Android/)||['Gerät'])[0]});
+    try{localStorage.setItem('lifeos.push','1')}catch(_){}
+    toast('Benachrichtigungen aktiv');A.conn();
+  }catch(e){toast('Fehler: '+e.message)}},
+ async pushTest(){try{const r=await callFn('notify',{action:'test'});toast(r.message||'Gesendet')}catch(e){toast(e.message)}},
+
+/* ---------- Belege ---------- */
+ attachBeleg(d){UI.attachFor=d.id;const i=$('#attachIn');i.value='';i.click()},
+ async openBeleg(d){const b=S.bills.find(x=>x.id===d.id);if(!b||!b.file||!sb)return;const w=window.open('','_blank');
+  const {data,error}=await sb.storage.from('belege').createSignedUrl(b.file,600);
+  if(error||!data){if(w)w.close();toast('Beleg nicht abrufbar: '+(error&&error.message||''));return}
+  if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl},
+ wake(){UI.wakeUntil=Date.now()+120000;renderNight()}
+});
+async function shrinkImage(file){if(!/^image\//.test(file.type)||/pdf/.test(file.type))return file;
+  try{const bmp=await createImageBitmap(file),sc=Math.min(1,1800/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return blob?new File([blob],(file.name||'beleg').replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file}catch(e){return file}}
+async function uploadBeleg(bill,file){
+  if(!sb||!USER){toast('Belege gehen nur in der verbundenen App');return}
+  toast('Beleg wird hochgeladen …');
+  const f=await shrinkImage(file),ext=((f.name||'').split('.').pop()||'pdf').toLowerCase().replace(/[^a-z0-9]/g,'')||'pdf';
+  const path=`${USER.id}/${bill.id}/${Date.now()}.${ext}`;
+  const {error}=await sb.storage.from('belege').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:true});
+  if(error){toast('Upload fehlgeschlagen: '+error.message);return}
+  const b=S.bills.find(x=>x.id===bill.id)||bill;b.file=path;b.fileName=file.name||'Beleg';render();toast('Beleg gespeichert')}
+document.addEventListener('change',e=>{if(e.target.id==='attachIn'&&e.target.files[0]){const b=S.bills.find(x=>x.id===UI.attachFor);if(b)uploadBeleg(b,e.target.files[0])}});
+
+/* ---------- Nachtmodus & Bildschirm anlassen ---------- */
+UI.wakeUntil=0;
+function inNight(){const n=S.settings.night||{};if(n.on===false)return false;const m=new Date().getHours()*60+new Date().getMinutes(),f=(n.from||'22:00').split(':'),t=(n.to||'06:30').split(':'),a=+f[0]*60+ +f[1],b=+t[0]*60+ +t[1];return a<b?(m>=a&&m<b):(m>=a||m<b)}
+function renderNight(){const el=$('#night');if(!el)return;const on=inNight()&&Date.now()>UI.wakeUntil&&!$('#scrim').classList.contains('open');
+  if(!on){if(!el.hidden)el.hidden=true;return}
+  const n=new Date(),morn=n.getHours()>=12,day=iso(addDays(n,morn?1:0));
+  const ev=eventsOn(day).filter(e=>!MUELL_RE.test(e.title||'')&&!MUELL_RE.test(e.cal||'')).slice(0,3).map(e=>`${e.allDay?'':hm(evDate(e))+' '}${esc(e.title)}`);
+  const m=muellEvents().filter(e=>iso(evDate(e))===iso(addDays(n,1))).map(e=>esc(e.title));
+  const wt=WX&&WX.tomorrow&&morn?`Morgen ${WX.tomorrow.min}° bis ${WX.tomorrow.max}° · Regen ${WX.tomorrow.rain}%`:WX?`${WX.t}° · ${WX.txt}`:'';
+  el.innerHTML=`<div class="nc">${hm(n)}</div><div class="nd">${n.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</div>${wt?`<div class="nl">${wt}</div>`:''}${ev.length?`<div class="nl">${morn?'Morgen':'Heute'}: ${ev.join(' · ')}</div>`:''}${m.length?`<div class="nl" style="color:#ff8a5c">🗑 Morgen: ${m.join(', ')} – rausstellen</div>`:''}<div class="nh">Tippen zum Aufwecken</div>`;
+  el.hidden=false}
+let WAKE=null;
+async function wakeOn(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!WAKE){WAKE=await navigator.wakeLock.request('screen');WAKE.addEventListener('release',()=>{WAKE=null})}}catch(e){}}
+function wakeOff(){try{WAKE&&WAKE.release()}catch(e){}WAKE=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem('lifeos.wake')==='1')wakeOn()});
+document.addEventListener('click',()=>{if(localStorage.getItem('lifeos.wake')==='1')wakeOn()},{once:true});
+
 /* ---------- Weather (Open-Meteo, kostenlos, ohne API-Key) ---------- */
 function wInfo(c){if(c===0)return['klar','sun'];if(c<=2)return['heiter','cloud'];if(c===3)return['bedeckt','cloud'];if(c<=48)return['Nebel','fog'];if(c<=67)return['Regen','rain'];if(c<=77)return['Schnee','snow'];if(c<=82)return['Schauer','rain'];if(c<=86)return['Schnee','snow'];return['Gewitter','bolt']}
-async function loadWeather(){const s=S.settings;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&current=temperature_2m,weather_code&timezone=auto`);if(!r.ok)throw 0;const j=await r.json();const [txt,icon]=wInfo(j.current.weather_code);WX={t:Math.round(j.current.temperature_2m),txt,icon}}catch(e){WX=null}renderHeader()}
+async function loadWeather(){const s=S.settings;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=2&timezone=auto`);if(!r.ok)throw 0;const j=await r.json();const [txt,icon]=wInfo(j.current.weather_code);WX={t:Math.round(j.current.temperature_2m),txt,icon,tomorrow:j.daily?{max:Math.round(j.daily.temperature_2m_max[1]),min:Math.round(j.daily.temperature_2m_min[1]),rain:j.daily.precipitation_probability_max[1]??0}:null}}catch(e){WX=null}renderHeader()}
 async function geocode(city){try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=de`);const j=await r.json();if(j.results&&j.results[0]){S.settings.lat=j.results[0].latitude;S.settings.lon=j.results[0].longitude;S.settings.city=j.results[0].name;save();loadWeather()}else toast('Ort nicht gefunden')}catch(e){toast('Ortssuche nicht erreichbar')}}
 
 /* ---------- Boot ---------- */
 renderStatic();applyTheme();render();loadWeather();
 if(CLOUD)startCloud();
-$('.foot').textContent=CLOUD?'Life OS · v0.3 · synchronisiert über dein Supabase-Projekt':'Life OS · v0.3 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
+$('.foot').textContent=CLOUD?'Life OS · v0.5 · synchronisiert über dein Supabase-Projekt':'Life OS · v0.5 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
+if(/^#w-/.test(location.hash)){const w=location.hash.slice(3);setTimeout(()=>flash(w),400);history.replaceState(null,'',location.pathname+location.search)}
+renderNight();
 {const h=location.hash;if(h==='#mstodo-verbunden')setTimeout(()=>toast('Microsoft To Do verbunden'),400);if(h==='#mstodo-fehler')setTimeout(()=>toast('To-Do-Verbindung fehlgeschlagen – bitte erneut versuchen'),400);if(/^#mstodo-/.test(h))history.replaceState(null,'',location.pathname+location.search)}
 if('serviceWorker' in navigator&&CLOUD)navigator.serviceWorker.register('sw.js').catch(()=>{});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.settings.theme==='auto')applyTheme()});
-setInterval(()=>{renderHeader();renderOne('mobil')},20000);
+setInterval(()=>{renderHeader();renderOne('mobil');renderNight()},20000);
 setInterval(loadWeather,30*60000);
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();UI.selDay=lastDay;render()}},60000);
 }
