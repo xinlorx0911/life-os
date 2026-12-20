@@ -355,6 +355,12 @@ button:active,.qa:active,.kp:active,.btn:active{transform:scale(.95)!important;t
 .acnone{padding:12px;color:var(--muted);font-size:13px}
 .achint{font-size:11.5px;color:var(--muted);margin-top:2px}.achint.ok{color:var(--ok);font-weight:600}
 .field:has(.acbox){z-index:31}
+
+/* Löschen-Knöpfe in Listen */
+.rmv{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;opacity:.55;transition:opacity .2s,background .2s,color .2s,transform .3s var(--spring,ease)}
+.rmv svg{width:15px;height:15px}
+.rmv:hover,.rmv:focus-visible{opacity:1;color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.inv .rmv:hover{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -499,7 +505,7 @@ const UI={taskTab:'heute',selDay:today(),recipeFilter:null,spendView:'tage'};
 
 /* ---------- Derived ---------- */
 const evDate=e=>new Date(e.start);
-const visEvents=()=>S.events.filter(e=>!(S.settings.hiddenCals||[]).includes(e.cal));
+const visEvents=()=>{const hc=S.settings.hiddenCals||[],he=S.settings.hiddenEv||[];return S.events.filter(e=>!hc.includes(e.cal)&&!he.includes(e.id))};
 const eventsOn=day=>visEvents().filter(e=>iso(evDate(e))===day).sort((a,b)=>evDate(a)-evDate(b));
 const calColor={Privat:'var(--ink)',Arbeit:'var(--accent)',Geburtstage:'var(--muted)'};
 function nextTrip(){const now=Date.now();return visEvents().filter(e=>!e.allDay&&e.location&&evDate(e).getTime()>now).sort((a,b)=>evDate(a)-evDate(b))[0]}
@@ -562,7 +568,7 @@ const W={
    <div class="lbl" style="margin-top:16px">Nach Kategorie</div>
    <div class="segbar">${cats.filter(x=>x.s>0).map(x=>`<span style="flex:${x.s};background:${x.col}"></span>`).join('')}${other>0?`<span style="flex:${other};background:var(--card2)"></span>`:''}</div>
    <div class="list" style="max-height:none">${legend}</div>
-   <div class="lbl" style="margin-top:14px">Letzte Buchungen</div>${[...S.tx].sort((a,b)=>a.date<b.date?1:-1).slice(0,4).map(t=>`<div class="row" style="padding:7px 0"><div class="main"><div class="tt" style="font-size:14px">${esc(t.desc||t.cat)}</div><div class="sub">${esc(t.cat)} · ${relDay(t.date)}</div></div><span class="val" style="font-size:14px">${t.type==='in'?'+':'−'}${eur(t.amount)}</span></div>`).join('')}`}},
+   <div class="lbl" style="margin-top:14px;display:flex;justify-content:space-between">Letzte Buchungen${S.tx.length?`<button class="muted" style="text-decoration:underline" data-act="txAll">alle ${S.tx.length} anzeigen</button>`:''}</div>${[...S.tx].sort((a,b)=>a.date<b.date?1:-1).slice(0,4).map(t=>txRow(t,'small')).join('')||'<div class="empty">Noch keine Buchungen</div>'}`}},
  aufgaben:{name:'Aufgaben',render(k){
    const tabs=[['heute','Heute'],['morgen','Morgen'],['woche','Woche'],['spaeter','Später']];
    const items=tasksFor(UI.taskTab),all=tasksFor('heute'),dn=all.filter(x=>x.done).length,pct=all.length?dn/all.length*100:0;
@@ -582,7 +588,7 @@ const W={
    return head(k,'Termine',`${n} heute · <button class="muted" style="text-decoration:underline" data-act="calOpen" data-mode="month">Kalender öffnen</button>`,'newEvent')+`<div class="week">${strip}</div><div class="list">${list}</div>`}},
  rechnungen:{name:'Rechnungen',render(k){
    const open=S.bills.filter(b=>!b.paid).sort((a,b)=>a.due<b.due?-1:1),sum=open.reduce((a,b)=>a+ +b.amount,0);
-   const rows=open.length?open.map(b=>{const st=billStatus(b),n=daysUntil(b.due);return `<div class="row"><button class="cb" data-act="payBill" data-id="${b.id}" title="Als bezahlt markieren"></button><div class="main"><div class="tt">${esc(b.vendor)}</div><div class="sub"><span class="dot ${st==='überfällig'?'d-bad':n<=3?'d-warn':''}"></span>${st==='überfällig'?'Überfällig · '+relDay(b.due):'Fällig '+relDay(b.due)}</div></div><span class="val">${eur(b.amount)}</span>${CLOUD?`<button class="rb" data-act="${b.file?'openBeleg':'attachBeleg'}" data-id="${b.id}" title="${b.file?'Beleg ansehen':'Beleg anhängen'}" style="${b.file?'color:var(--ink)':''}">${ic(b.file?'receipt':'clip')}</button>`:''}</div>`}).join(''):'<div class="empty">Keine offenen Rechnungen</div>';
+   const rows=open.length?open.map(b=>{const st=billStatus(b),n=daysUntil(b.due);return `<div class="row"><button class="cb" data-act="payBill" data-id="${b.id}" title="Als bezahlt markieren"></button><div class="main"><div class="tt">${esc(b.vendor)}</div><div class="sub"><span class="dot ${st==='überfällig'?'d-bad':n<=3?'d-warn':''}"></span>${st==='überfällig'?'Überfällig · '+relDay(b.due):'Fällig '+relDay(b.due)}</div></div><span class="val">${eur(b.amount)}</span>${CLOUD?`<button class="rb" data-act="${b.file?'openBeleg':'attachBeleg'}" data-id="${b.id}" title="${b.file?'Beleg ansehen':'Beleg anhängen'}" style="${b.file?'color:var(--ink)':''}">${ic(b.file?'receipt':'clip')}</button>`:''}<button class="muted rmv" data-act="delBill" data-id="${b.id}" aria-label="Rechnung löschen" title="Löschen">${ic('trash')}</button></div>`}).join(''):'<div class="empty">Keine offenen Rechnungen</div>';
    return head(k,'Offene Rechnungen','Haken setzen = bezahlt','newBill')+`<div class="big" style="font-size:34px;margin-bottom:6px">${eur(sum)}<small>${open.length} offen</small></div><div class="list">${rows}</div>`}},
  abos:{name:'Abonnements',render(k){
    const act=S.subs.filter(s=>s.active),mo=act.reduce((a,s)=>a+subMonthly(s),0);
@@ -604,16 +610,17 @@ const W={
    const F=[['15','≤ 15 Min',r=>r.min<=15],['20','≤ 20 Min',r=>r.min<=20],['30','≤ 30 Min',r=>r.min<=30],['veg','Vegetarisch',r=>r.tags.includes('veg')],['fleisch','Fleisch',r=>r.tags.includes('fleisch')],['fisch','Fisch',r=>r.tags.includes('fisch')],['günstig','Günstig',r=>r.tags.includes('günstig')],['wenige','Wenige Zutaten',r=>r.tags.includes('wenige')||r.ing.length<=4],['fav','Favoriten',r=>r.fav]];
    const f=F.find(x=>x[0]===UI.recipeFilter),rs=S.recipes.filter(r=>!f||f[2](r)).sort((a,b)=>(b.fav-a.fav)||a.min-b.min);
    return head(k,'Was koche ich heute?',`${S.recipes.length} Rezepte · schnelle zuerst`,'newRecipe')+`<div class="chips">${F.map(([k2,l])=>`<button class="chip ${UI.recipeFilter===k2?'on':''}" data-act="recFilter" data-k="${k2}">${l}</button>`).join('')}</div>
-   <div class="list rgrid">${rs.length?rs.map(r=>`<div class="row"><button data-act="favRecipe" data-id="${r.id}" style="color:${r.fav?'var(--accent)':'var(--muted)'}" aria-label="Favorit">${ic('star')}</button><div class="main" data-act="openRecipe" data-id="${r.id}" style="cursor:pointer"><div class="tt">${esc(r.name)}</div><div class="sub"><span class="dot ${r.min<=15?'d-ok':''}"></span>${r.min} Min · ${r.ing.length} Zutaten</div></div><button class="rb" data-act="recipeToShop" data-id="${r.id}" title="Zutaten auf Einkaufsliste">${ic('cart')}</button></div>`).join(''):'<div class="empty">Kein Rezept für diesen Filter</div>'}</div>`}},
+   <div class="list rgrid">${rs.length?rs.map(r=>`<div class="row"><button data-act="favRecipe" data-id="${r.id}" style="color:${r.fav?'var(--accent)':'var(--muted)'}" aria-label="Favorit">${ic('star')}</button><div class="main" data-act="openRecipe" data-id="${r.id}" style="cursor:pointer"><div class="tt">${esc(r.name)}</div><div class="sub"><span class="dot ${r.min<=15?'d-ok':''}"></span>${r.min} Min · ${r.ing.length} Zutaten</div></div><button class="rb" data-act="recipeToShop" data-id="${r.id}" title="Zutaten auf Einkaufsliste">${ic('cart')}</button><button class="muted rmv" data-act="delRecipe" data-id="${r.id}" aria-label="Rezept löschen" title="Löschen">${ic('trash')}</button></div>`).join(''):'<div class="empty">Kein Rezept für diesen Filter</div>'}</div>`}},
  einkauf:{name:'Einkaufsliste',render(k){
    const items=[...S.shopping].sort((a,b)=>a.done-b.done),open=S.shopping.filter(x=>!x.done).length,dn=S.shopping.length-open;
-   const rows=items.length?items.map(x=>`<div class="row ${x.done?'done':''}" style="padding:7px 0"><button class="cb ${x.done?'on':''}" data-act="toggleShop" data-id="${x.id}">${x.done?ic('check'):''}</button><div class="main"><div class="tt">${esc(x.name)}</div></div><span class="small muted">${x.q?fmtQ(x.q)+(x.u?' '+esc(x.u):''):''}</span></div>`).join(''):'<div class="empty">Liste ist leer</div>';
+   const rows=items.length?items.map(x=>`<div class="row ${x.done?'done':''}" style="padding:7px 0"><button class="cb ${x.done?'on':''}" data-act="toggleShop" data-id="${x.id}">${x.done?ic('check'):''}</button><div class="main"><div class="tt">${esc(x.name)}</div></div><span class="small muted">${x.q?fmtQ(x.q)+(x.u?' '+esc(x.u):''):''}</span><button class="muted rmv" data-act="delShop" data-id="${x.id}" aria-label="Löschen" title="Löschen">${ic('trash')}</button></div>`).join(''):'<div class="empty">Liste ist leer</div>';
    return head(k,'Einkaufsliste',`${open} offen${dn?` · <button class="muted" style="text-decoration:underline" data-act="clearShop">${dn} erledigte entfernen</button>`:''}`,'newShop')+`<div class="list">${rows}</div><div class="quickadd"><input id="shopIn" placeholder="z. B. 2 Zitronen" data-enter="quickShop" enterkeyhint="done"><button data-act="quickShop" aria-label="Hinzufügen">${ic('plus')}</button></div>`}},
  muell:{name:'Müllabfuhr',render(k){
    const up=muellEvents().filter(e=>daysUntil(iso(evDate(e)))>=0).slice(0,6);
    const lbl=d=>{const n=daysUntil(d);return n===0?'Heute':n===1?'Morgen':WD[dOf(d).getDay()]+' '+dOf(d).getDate()+'.'+(dOf(d).getMonth()+1)+'.'};
-   const rows=up.length?up.map(e=>{const d=iso(evDate(e)),n=daysUntil(d);return `<div class="row"><div class="mday"><b>${lbl(d)}</b><span>${n>1?'in '+n+' Tagen':''}</span></div><span class="dot ${n<=1?'d-acc':''}"></span><div class="main"><div class="tt">${esc(e.title)}</div>${n===1?'<div class="sub">heute Abend rausstellen</div>':''}</div></div>`}).join(''):`<div class="empty">Keine Abholtermine gefunden.<br><span class="small">Unter Verbindungen die Kalender-Adresse deines Müllkalenders eintragen – oder die Termine aus der Abfall-App in deinen iCloud-Kalender übertragen.</span></div>`;
-   return head(k,'Müllabfuhr',up[0]?`Nächste: ${lbl(iso(evDate(up[0])))}`:'Abholtermine','conn')+`<div class="list">${rows}</div>`}},
+   const rows=up.length?up.map(e=>{const d=iso(evDate(e)),n=daysUntil(d);return `<div class="row"><div class="mday"><b>${lbl(d)}</b><span>${n>1?'in '+n+' Tagen':''}</span></div><span class="dot ${n<=1?'d-acc':''}"></span><div class="main"><div class="tt">${esc(e.title)}</div>${n===1?'<div class="sub">heute Abend rausstellen</div>':''}</div><button class="muted rmv" data-act="delMuell" data-id="${e.id}" aria-label="Abholtermin entfernen" title="${e.src==='icloud'?'Ausblenden':'Löschen'}">${ic('trash')}</button></div>`}).join(''):`<div class="empty">Keine Abholtermine gefunden.<br><span class="small">Unter Verbindungen die Kalender-Adresse deines Müllkalenders eintragen – oder die Termine aus der Abfall-App in deinen iCloud-Kalender übertragen.</span></div>`;
+   const hid=(S.settings.hiddenEv||[]).filter(id=>S.events.some(e=>e.id===id)).length;
+   return head(k,'Müllabfuhr',(up[0]?`Nächste: ${lbl(iso(evDate(up[0])))}`:'Abholtermine')+(hid?` · <button class="muted" style="text-decoration:underline" data-act="showMuell">${hid} ausgeblendet</button>`:''),'conn')+`<div class="list">${rows}</div>`}},
  notizen:{name:'Notizen',render(k){
    const rows=S.notes.length?[...S.notes].reverse().map(n=>`<div class="row"><div class="main"><div style="white-space:pre-wrap">${esc(n.text)}</div><div class="sub">${relDay(n.date)}</div></div><button class="muted" data-act="delNote" data-id="${n.id}" aria-label="Löschen">${ic('trash')}</button></div>`).join(''):'<div class="empty">Noch keine Notizen</div>';
    return head(k,'Notizen','⌘/Strg + Enter speichert','focusNote')+`<textarea class="note" id="noteIn" placeholder="Gedanke festhalten …"></textarea><button class="btn small" style="align-self:flex-end;margin:8px 0" data-act="saveNote">Speichern</button><div class="list">${rows}</div>`}}
@@ -647,9 +654,11 @@ function renderWidgets(){const want=S.widgets.order.filter(k=>W[k]&&!S.widgets.h
   for(const k of want){const h=card(k);if(HTMLC[k]!==h){HTMLC[k]=h;renderOne(k,h)}}}
 function render(){save();renderHeader();renderWidgets()}
 
+function delUndo(arr,id,name){const i=S[arr].findIndex(x=>x.id===id);if(i<0)return;const item=S[arr][i];S[arr].splice(i,1);UI.lastDeleted={arr,item,idx:i};render();toastUndo(`„${name(item)}“ gelöscht`)}
+function txRow(t,sz){return `<div class="row" style="padding:7px 0"><div class="main"><div class="tt" style="font-size:14px">${esc(t.desc||t.cat)}</div><div class="sub">${esc(t.cat)} · ${relDay(t.date)}${t.src==='csv'?' · CSV':''}</div></div><span class="val" style="font-size:14px${t.type==='in'?';color:var(--ok)':''}">${t.type==='in'?'+':'−'}${eur(t.amount)}</span><button class="muted rmv" data-act="delTx" data-id="${t.id}" aria-label="Buchung löschen" title="Löschen">${ic('trash')}</button></div>`}
 /* ---------- Modal / Forms ---------- */
 function openModal(html,o={}){$('#modal').innerHTML=html;$('#modal').classList.toggle('wide',!!o.wide);$('#scrim').classList.add('open');if(!o.noFocus&&!matchMedia('(pointer:coarse)').matches)setTimeout(()=>{const f=$('#modal input:not([type=file]),#modal textarea');f&&f.focus()},60)}
-function closeModal(){if($('#scrim').dataset.lock==='1')return;$('#scrim').classList.remove('open');UI.calOpen=false}
+function closeModal(){if($('#scrim').dataset.lock==='1')return;$('#scrim').classList.remove('open');UI.calOpen=false;UI.txAllOpen=false}
 let formCb=null;
 function form(title,fields,cb,extra=''){formCb=cb;
   const f=x=>{const v=esc(x.v??'');let inp;
@@ -715,7 +724,7 @@ const A={
  delRoutine(d){const r=S.routines.find(x=>x.id===d.id);if(!r)return;UI.lastDeleted={kind:'routine',item:r};S.routines=S.routines.filter(x=>x.id!==d.id);render();toastUndo(`„${r.name}“ gelöscht`)},
  editRoutine(d){const r=S.routines.find(x=>x.id===d.id);if(!r)return;form('Routine bearbeiten',[{k:'name',l:'Name',v:r.name,req:1},{k:'group',l:'Gruppe',t:'select',o:['Morgen','Gewohnheiten','Abend'],v:r.group}],v=>{r.name=v.name.trim()||r.name;r.group=v.group},`<div class="mfoot" style="justify-content:flex-start"><button type="button" class="btn small ghost" style="color:var(--bad)" data-act="delRoutineModal" data-id="${r.id}">Routine löschen</button></div>`)},
  delRoutineModal(d){closeModal();A.delRoutine(d)},
- undo(){const u=UI.lastDeleted;if(!u)return;if(u.kind==='routine')S.routines.push(u.item);UI.lastDeleted=null;render();toast('Wiederhergestellt')},
+ undo(){const u=UI.lastDeleted;if(!u)return;if(u.kind==='routine')S.routines.push(u.item);if(u.arr)S[u.arr].splice(Math.min(u.idx,S[u.arr].length),0,u.item);if(u.arr==='tx')S.settings.csvSkip=(S.settings.csvSkip||[]).filter(i=>i!==u.item.id);if(u.kind==='hideEv')S.settings.hiddenEv=(S.settings.hiddenEv||[]).filter(i=>i!==u.id);if(UI.txAllOpen&&u.arr==='tx')A.txAll();UI.lastDeleted=null;render();toast('Wiederhergestellt')},
  newRoutine(){form('Neue Routine',[{k:'name',l:'Name',req:1},{k:'group',l:'Gruppe',t:'select',o:['Morgen','Gewohnheiten','Abend'],v:'Morgen'}],d=>{S.routines.push({id:uid(),name:d.name,group:d.group,days:[]})})},
  water(d){const w=waterToday();w.count=Math.max(0,Math.min(w.goal,w.count+ +d.v));render()},
  recFilter(d){UI.recipeFilter=UI.recipeFilter===d.k?null:d.k;renderOne('kochen')},
@@ -724,7 +733,16 @@ const A={
  openRecipe(d){const r=S.recipes.find(x=>x.id===d.id);UI.serv=r.serv;UI.rid=r.id;recipeModal()},
  serv(d){UI.serv=Math.max(1,UI.serv+ +d.v);recipeModal()},
  recipeShopServ(){A.recipeToShop({id:UI.rid},null,UI.serv)},
- delRecipe(){S.recipes=S.recipes.filter(x=>x.id!==UI.rid);closeModal();render()},
+ delRecipe(d){const id=d&&d.id||UI.rid;if($('#scrim').classList.contains('open')&&!(d&&d.id))closeModal();delUndo('recipes',id,r=>r.name)},
+ delTx(d,el){const t=S.tx.find(x=>x.id===d.id);if(t&&t.src==='csv')S.settings.csvSkip=[...new Set([...(S.settings.csvSkip||[]),t.id])].slice(-2000);delUndo('tx',d.id,t=>t.desc||t.cat);if(UI.txAllOpen&&el&&el.closest('#modal')){const r=el.closest('.row');if(r){r.style.transition='opacity .2s,transform .2s';r.style.opacity='0';r.style.transform='translateX(12px)';setTimeout(()=>r.remove(),200)}const c=$('#txCount');c&&(c.textContent=S.tx.length)}},
+ delBill(d){delUndo('bills',d.id,b=>b.vendor)},
+ delShop(d){delUndo('shopping',d.id,x=>x.name)},
+ delMuell(d){const e=S.events.find(x=>x.id===d.id);if(!e)return;
+  if(e.src==='icloud'){const ids=new Set(S.events.map(x=>x.id));S.settings.hiddenEv=[...(S.settings.hiddenEv||[]).filter(i=>ids.has(i)),e.id];UI.lastDeleted={kind:'hideEv',id:e.id};render();toastUndo(`„${e.title}“ ausgeblendet`)}
+  else delUndo('events',e.id,x=>x.title)},
+ showMuell(){S.settings.hiddenEv=[];render();toast('Alle Abholtermine wieder sichtbar')},
+ txAll(){UI.txAllOpen=true;const L=[...S.tx].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);let mon='';
+  openModal(`<h2>Alle Buchungen</h2><p class="small muted"><span id="txCount">${L.length}</span> Buchungen · Papierkorb löscht eine Buchung (mit Rückgängig)</p><div>${L.map(t=>{const m=dOf(t.date).toLocaleDateString('de-DE',{month:'long',year:'numeric'});const h=m!==mon?`<div class="grp">${m}</div>`:'';mon=m;return h+txRow(t)}).join('')||'<div class="empty">Keine Buchungen</div>'}</div><div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button></div>`,{noFocus:true})},
  gotoRecipes(){flash('kochen')},
  newRecipe(){form('Neues Rezept',[{k:'name',l:'Name',req:1},[{k:'min',l:'Zeit (Min)',t:'number',v:20},{k:'serv',l:'Portionen',t:'number',v:2}],{k:'type',l:'Art',t:'select',o:['Vegetarisch','Fleisch','Fisch'],v:'Vegetarisch'},{k:'ing',l:'Zutaten (eine pro Zeile, z. B. „200 g Reis“)',t:'textarea'},{k:'steps',l:'Zubereitung (ein Schritt pro Zeile)',t:'textarea'}],d=>{const ing=String(d.ing).split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const p=parseShop(s);return{n:p.n,q:p.q,u:p.u}});S.recipes.push({id:uid(),name:d.name,min:+d.min||20,serv:+d.serv||2,tags:[{Vegetarisch:'veg',Fleisch:'fleisch',Fisch:'fisch'}[d.type]],fav:false,ing,steps:String(d.steps).split('\n').map(s=>s.trim()).filter(Boolean)})})},
  focusNote(){flash('notizen');setTimeout(()=>{const el=$('#noteIn');el&&el.focus()},300)},
@@ -929,7 +947,7 @@ function csvEntries(){
   }
   return out}
 function csvModal(){
-  const {rows,hi,cols}=UI.csv,h=rows[hi]||[],ents=csvEntries(),have=new Set(S.tx.map(t=>t.id)),neu=ents.filter(e=>!have.has(e.id));
+  const {rows,hi,cols}=UI.csv,h=rows[hi]||[],ents=csvEntries(),have=new Set([...S.tx.map(t=>t.id),...(S.settings.csvSkip||[])]),neu=ents.filter(e=>!have.has(e.id));
   const sel=(k,l)=>`<div class="field"><label for="cs-${k}">${l}</label><select id="cs-${k}" class="csvsel" data-k="${k}"><option value="-1">–</option>${h.map((x,i)=>`<option value="${i}" ${cols[k]===i?'selected':''}>${esc(x||'Spalte '+(i+1))}</option>`).join('')}</select></div>`;
   openModal(`<h2>Bankumsätze importieren</h2><p class="small muted">${ents.length} Buchungen erkannt · ${neu.length} neu · ${ents.length-neu.length} schon vorhanden. Spalten bei Bedarf anpassen.</p>
   <div class="frow">${sel('date','Datum')}${sel('amount','Betrag')}</div><div class="frow">${sel('payee','Empfänger / Auftraggeber')}${sel('desc','Verwendungszweck')}</div><div class="frow">${sel('soll','Soll (falls getrennt)')}${sel('haben','Haben (falls getrennt)')}</div>${sel('saldo','Kontostand (optional)')}
@@ -981,7 +999,7 @@ function rainLine(e,dep){const lat=e.destLat??S.settings.lat,lon=e.destLon??S.se
 
 /* ---------- Müllabfuhr ---------- */
 const MUELL_RE=/m[üu]ll|tonne|abfall|wertstoff|altpapier|papier|gelbe?r? sack|bio(tonne|müll)|restm|sperrm|gr[üu]ngut|schadstoff/i;
-function muellEvents(){return S.events.filter(e=>MUELL_RE.test(e.title||'')||MUELL_RE.test(e.cal||'')).sort((a,b)=>evDate(a)-evDate(b))}
+function muellEvents(){const he=S.settings.hiddenEv||[];return S.events.filter(e=>!he.includes(e.id)).filter(e=>MUELL_RE.test(e.title||'')||MUELL_RE.test(e.cal||'')).sort((a,b)=>evDate(a)-evDate(b))}
 
 /* ---------- Push-Benachrichtigungen ---------- */
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1369,7 +1387,7 @@ async function geocode(city){try{const r=await fetch(`https://geocoding-api.open
 /* ---------- Boot ---------- */
 renderStatic();applyTheme();render();introHeader();loadWeather();
 if(CLOUD)startCloud();
-$('.foot').textContent=CLOUD?'Life OS · v0.9 · synchronisiert über dein Supabase-Projekt':'Life OS · v0.9 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
+$('.foot').textContent=CLOUD?'Life OS · v1.1 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.1 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
 if(location.hash==='#morgen'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(!(CLOUD&&!USER))showMorning();else UI.morningAfterLogin=true},700)}
 else if(/^#w-/.test(location.hash)){const w=location.hash.slice(3);setTimeout(()=>flash(w),400);history.replaceState(null,'',location.pathname+location.search)}
 renderNight();
