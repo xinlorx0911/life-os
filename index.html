@@ -420,29 +420,58 @@ body.paged .hrow.stuck{visibility:hidden}
 .hknames{display:flex;gap:6px;flex-wrap:wrap}
 
 /* Einsatz-Alarm */
-#alarm{position:fixed;inset:0;z-index:80;background:radial-gradient(120% 90% at 50% 0%,#c4161c 0%,#7a0b0f 55%,#2a0405 100%);color:#fff;overflow:auto;padding:max(18px,env(safe-area-inset-top)) 22px 22px;animation:alin .35s var(--ease,ease)}
+#alarm{--k:#ff3b30;position:fixed;inset:0;z-index:80;color:#fff;overflow:hidden;background:#0d0505;font-family:Inter,-apple-system,system-ui,sans-serif;animation:alfade .4s var(--ease,ease)}
 #alarm[hidden]{display:none}
-#alarm::before{content:"";position:fixed;inset:0;pointer-events:none;border:6px solid #ff3b30;animation:alpulse 1.2s ease-in-out infinite}
-@keyframes alpulse{50%{border-color:rgba(255,59,48,.15)}}@keyframes alin{from{opacity:0;transform:scale(1.02)}}
-.alin{max-width:1300px;margin:0 auto;display:flex;flex-direction:column;gap:10px;min-height:100%}
-.altop{display:flex;align-items:center;gap:12px}
-.altag{font:700 13px var(--mono);letter-spacing:.2em;background:#fff;color:#c4161c;padding:6px 12px;border-radius:999px;animation:alblink 1s steps(2) infinite}@keyframes alblink{50%{opacity:.55}}
-.alclk{font:600 18px var(--disp);font-variant-numeric:tabular-nums;opacity:.9}.alunit{font-weight:600;opacity:.85}
-.alkw{font:800 clamp(64px,11vw,150px)/.95 var(--disp);letter-spacing:-.04em}
-.alkurz{font:600 clamp(24px,3.4vw,40px)/1.1 var(--disp);opacity:.95}
-.algrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:8px;flex:1}
-.aladdr{font:700 clamp(26px,3.6vw,44px)/1.1 var(--disp);margin-bottom:10px}
-.altext{font-size:clamp(16px,1.7vw,20px);line-height:1.45;background:rgba(0,0,0,.22);border-radius:18px;padding:14px 16px;max-height:34vh;overflow:auto}
-.almap{width:100%;height:100%;min-height:300px;border:0;border-radius:22px;background:#3a0a0c;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
-.alact{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.albtn{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;font-size:17px;text-decoration:none}
-.albtn.main{background:#fff;color:#a10f14;border-color:#fff}.albtn.ok{background:#1f8f4e;border-color:#1f8f4e}
-.alst{margin-top:10px;opacity:.9;font-size:15px}
-#albar{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:79;background:#c4161c;color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;display:flex;gap:8px;align-items:center;box-shadow:0 12px 30px -10px rgba(196,22,28,.7);max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#albar[hidden]{display:none}
-.aldot{width:10px;height:10px;border-radius:50%;background:#fff;animation:alblink 1s steps(2) infinite;flex:none}
+@keyframes alfade{from{opacity:0}}
+.alglow{position:absolute;inset:-20%;background:radial-gradient(45% 40% at 18% 8%,color-mix(in srgb,var(--k) 75%,transparent),transparent 70%),radial-gradient(40% 45% at 92% 18%,rgba(200,20,30,.55),transparent 70%),radial-gradient(50% 50% at 60% 110%,rgba(255,90,31,.35),transparent 70%);filter:blur(30px);animation:alglow 6s ease-in-out infinite alternate}
+@keyframes alglow{to{transform:translate3d(-3%,2%,0) scale(1.08)}}
+#alarm::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.alsweep{position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,transparent,var(--k),#fff,var(--k),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:alsweep 1.4s linear infinite;z-index:3;box-shadow:0 0 24px var(--k)}
+@keyframes alsweep{from{background-position:-50% 0}to{background-position:150% 0}}
+#alarm.sounding .alsweep{height:6px}
+.alpill.probe{background:#facc15;color:#1a1205;box-shadow:0 0 0 6px rgba(250,204,21,.25)}.alpill.probe .aldot{background:#1a1205}
+.alprobe-unused{position:absolute;top:26px;right:-58px;transform:rotate(35deg);background:#facc15;color:#1a1205;font:800 12px var(--mono);letter-spacing:.18em;padding:6px 70px;z-index:4;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.alwrap{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;gap:16px;padding:max(22px,env(safe-area-inset-top)) clamp(16px,3vw,36px) max(18px,env(safe-area-inset-bottom));max-width:1500px;margin:0 auto}
+.alhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.alpill{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#b3121a;font:800 13px var(--mono);letter-spacing:.22em;text-transform:uppercase;padding:8px 14px 8px 12px;border-radius:999px;box-shadow:0 0 0 6px color-mix(in srgb,var(--k) 25%,transparent)}
+.alpill .aldot{background:#e11d2a}
+.aldot{width:10px;height:10px;border-radius:50%;background:#fff;flex:none;box-shadow:0 0 0 0 currentColor;animation:alping 1.2s ease-out infinite}
+@keyframes alping{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+.alchip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
+.alchip .alclk{font:700 18px var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.01em}.alchip small{opacity:.65;font-weight:500}
+.alicon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff}
+#alarm.sounding .alicon[data-act=alSound]{background:#fff;color:#b3121a}
+.ali{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.albody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px}
+.alleft{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto;scrollbar-width:none}.alleft::-webkit-scrollbar{display:none}
+.alhero{display:flex;align-items:center;gap:18px}
+.alkic{width:clamp(64px,8vw,96px);height:clamp(64px,8vw,96px);border-radius:28px;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,color-mix(in srgb,var(--k) 90%,#fff),color-mix(in srgb,var(--k) 70%,#000));box-shadow:0 18px 40px -14px var(--k),inset 0 1px 0 rgba(255,255,255,.35);animation:albeat 1.2s ease-in-out infinite}
+.alkic .ali{width:55%;height:55%;stroke-width:1.6;fill:rgba(255,255,255,.18)}
+@keyframes albeat{50%{transform:scale(1.05)}}
+.alcat{font:600 12px var(--mono);letter-spacing:.2em;text-transform:uppercase;opacity:.7}
+.alkw{font:800 clamp(56px,9vw,128px)/.9 var(--disp);letter-spacing:-.05em;background:linear-gradient(180deg,#fff 40%,color-mix(in srgb,var(--k) 35%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
+.alkurz{font:600 clamp(22px,2.8vw,34px)/1.15 var(--disp);letter-spacing:-.02em;opacity:.95}
+.alcard{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:16px 18px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.allbl{display:flex;align-items:center;gap:7px;font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin-bottom:8px}.allbl .ali{width:15px;height:15px}
+.aladdrt{font:700 clamp(24px,3vw,38px)/1.12 var(--disp);letter-spacing:-.02em}
+.alstat{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:15px;color:#ffd9cc}
+.altxt{font-size:clamp(15px,1.5vw,18px);line-height:1.5;max-height:26vh;overflow:auto;opacity:.95}
+.almuted{opacity:.6}
+.almap{position:relative;border-radius:28px;overflow:hidden;background:#1d0b0c;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 70px -30px rgba(0,0,0,.8),0 0 0 6px color-mix(in srgb,var(--k) 14%,transparent);min-height:260px}
+.almapf{position:absolute;inset:0;width:100%;height:100%;border:0;filter:saturate(1.1) contrast(1.02)}
+.almapnone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:.75;text-align:center;padding:20px}.almapnone .ali{width:42px;height:42px;margin-bottom:6px}
+.almaptag{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;gap:8px;background:rgba(15,5,6,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:16px;padding:10px 14px;font-weight:600;font-size:14px;border:1px solid rgba(255,255,255,.14)}
+.alfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.alb{display:inline-flex;align-items:center;gap:10px;flex:none;white-space:nowrap;padding:16px 22px;border-radius:20px;font-weight:700;font-size:17px;color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .25s var(--spring,ease),background .2s}
+.alb svg{width:20px;height:20px}
+.alb-main{background:#fff;color:#a10f17;border-color:#fff;box-shadow:0 14px 34px -14px rgba(255,255,255,.6)}
+.alb-ok{background:linear-gradient(135deg,#22c55e,#15803d);border-color:transparent;box-shadow:0 14px 34px -14px rgba(34,197,94,.8);min-width:190px;justify-content:center}
+@media (hover:hover){.alb:hover{transform:translateY(-2px)}}
+#albar{--k:#ff3b30;position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:79;color:#fff;border-radius:999px;padding:8px 18px 8px 12px;font-size:14px;display:flex;gap:10px;align-items:center;max-width:94vw;white-space:nowrap;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--k) 85%,#000),#7a0b12);box-shadow:0 14px 34px -12px var(--k),0 0 0 4px color-mix(in srgb,var(--k) 25%,transparent);animation:fadeup .35s var(--ease,ease)}
+#albar[hidden]{display:none}#albar .ali{width:18px;height:18px}#albar b{font:800 16px var(--disp)}
+#albar .albsub{opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0}#albar .alclk{font:700 14px var(--disp);font-variant-numeric:tabular-nums;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px}
 body.alarming #night{display:none!important}
-@media (max-width:820px){.algrid{grid-template-columns:1fr}.almap{min-height:220px}}
+@media (max-width:900px){#alarm{overflow:auto}.alwrap{height:auto;min-height:100%}.albody{grid-template-columns:1fr}.almap{min-height:240px}.alfoot{position:sticky;bottom:0;margin:0 -16px;padding:18px 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(13,5,5,0),#0d0505 28%)}.alfoot>span{display:none}.alb{flex:1;justify-content:center;padding:14px 12px;font-size:15px;gap:8px}.alb-ok{min-width:0}.alb-main{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -960,7 +989,7 @@ const relTime=iso=>{const m=Math.round((Date.now()-Date.parse(iso))/60000);retur
 Object.assign(A,{
  conn(){
   if(CLOUD&&USER&&!UI.vapid)callFn('notify',{action:'key'}).then(r=>{UI.vapid=r.publicKey}).catch(()=>{});
-  if(!CLOUD){openModal(`<h2>Verbindungen</h2><p>Diese Vorschau läuft ohne Server. Sobald Life OS nach der Anleitung eingerichtet ist, verbindest du hier deinen iCloud-Kalender, Microsoft To Do und die automatische Fahrzeit.</p><p class="small muted">Der CSV-Import für Bankumsätze funktioniert schon hier.</p><div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button><button class="btn" data-act="csvImport">Bank-CSV importieren</button></div>`);return}
+  if(!CLOUD){openModal(`<h2>Verbindungen</h2><p>Diese Vorschau läuft ohne Server. Sobald Life OS nach der Anleitung eingerichtet ist, verbindest du hier deinen iCloud-Kalender, Microsoft To Do und die automatische Fahrzeit.</p><p class="small muted">Der CSV-Import für Bankumsätze funktioniert schon hier.</p><div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button><button class="btn ghost" data-act="alarmSetup">Feuerwehr-Alarm ansehen</button><button class="btn" data-act="csvImport">Bank-CSV importieren</button></div>`);return}
   const s=S.settings,st=p=>STATUS[p]||{},meta=p=>st(p).meta||{};
   const line=(p,name,i)=>{const x=st(p);return `<div class="row"><span class="ico">${ic(i)}</span><div class="main"><div class="tt">${name}</div><div class="sub" style="white-space:normal"><span class="dot ${x.ok===true?'d-ok':x.ok===false?'d-bad':''}"></span>${x.last_run?esc(x.message||'')+' · '+relTime(x.last_run):'Noch nicht synchronisiert'}</div></div></div>`};
   const cals=meta('icloud').calendars||[],ms=meta('mstodo').connected;
@@ -1701,35 +1730,81 @@ const alUrl=()=>CLOUD&&S.settings.alarmKey?`${window.LIFEOS_CONFIG.supabaseUrl.r
 function alActive(){const L=(S.alarms||[]).filter(a=>!a.ack&&a.at&&Date.now()-Date.parse(a.at)<(alCfg().minutes||60)*60000).sort((a,b)=>a.at<b.at?1:-1);return L[0]||null}
 function alClock(a){const s=Math.max(0,Math.floor((Date.now()-Date.parse(a.at))/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
 let AL_SEEN=new Set(JSON.parse(localStorage.getItem('lifeos.alseen')||'[]'));
-function alTone(){if(alCfg().sound===false)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=UI.alCtx||(UI.alCtx=new C());ctx.resume&&ctx.resume();const t0=ctx.currentTime;
-  for(let i=0;i<6;i++){const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=i%2?660:880;g.gain.setValueAtTime(0.0001,t0+i*.45);g.gain.exponentialRampToValueAtTime(.25,t0+i*.45+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+i*.45+.4);o.connect(g).connect(ctx.destination);o.start(t0+i*.45);o.stop(t0+i*.45+.42)}}catch(_){}}
+// ---- Alarmton (eigene Datei alarm.wav) ----
+// iOS spielt Ton nur nach einer Berührung ab: beim ersten Tippen wird der Ton vorgeladen und „freigeschaltet“.
+const AL_SND={ctx:null,buf:null,src:null,until:0,loading:null};
+function alAudioInit(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!AL_SND.ctx)AL_SND.ctx=new C();if(AL_SND.ctx.state==='suspended')AL_SND.ctx.resume();
+  if(!AL_SND.buf&&!AL_SND.loading)AL_SND.loading=fetch('alarm.wav').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AL_SND.ctx.decodeAudioData(b,ok,no))).then(b=>{AL_SND.buf=b}).catch(()=>{AL_SND.loading=null})}catch(_){}}
+addEventListener('pointerdown',alAudioInit,{capture:true,passive:true});addEventListener('keydown',alAudioInit,{capture:true});
+function alStop(){AL_SND.until=0;try{AL_SND.src&&AL_SND.src.stop()}catch(_){}AL_SND.src=null;$('#alarm')&&$('#alarm').classList.remove('sounding')}
+async function alTone(force){const c=alCfg();if(c.sound===false&&!force)return;alAudioInit();const ctx=AL_SND.ctx;if(!ctx)return;
+  try{if(ctx.state==='suspended')await ctx.resume()}catch(_){}
+  if(!AL_SND.buf&&AL_SND.loading)await AL_SND.loading.catch(()=>{});
+  alStop();const secs=force?5:(+c.soundSecs||30);AL_SND.until=secs>=600?Infinity:Date.now()+secs*1000;
+  const g=ctx.createGain();g.gain.value=Math.min(1,Math.max(.1,(+c.volume||100)/100));g.connect(ctx.destination);
+  const once=()=>{if(Date.now()>AL_SND.until||!AL_SND.until)return alStop();
+    if(AL_SND.buf){const s=ctx.createBufferSource();s.buffer=AL_SND.buf;s.connect(g);s.onended=()=>{if(AL_SND.src===s)once()};AL_SND.src=s;s.start()}
+    else{const t0=ctx.currentTime;for(let i=0;i<6;i++){const o=ctx.createOscillator(),e=ctx.createGain();o.type='square';o.frequency.value=i%2?660:880;e.gain.setValueAtTime(.0001,t0+i*.45);e.gain.exponentialRampToValueAtTime(.25,t0+i*.45+.03);e.gain.exponentialRampToValueAtTime(.0001,t0+i*.45+.4);o.connect(e).connect(g);o.start(t0+i*.45);o.stop(t0+i*.45+.42)}AL_SND.src={stop(){}};setTimeout(once,2800)}};
+  $('#alarm')&&$('#alarm').classList.add('sounding');once()}
+// ---- Darstellung ----
+const AL_IC={
+ flame:'<path d="M12 22c4.4 0 7-2.9 7-6.6 0-3.1-1.8-5.3-3.6-7.1-.4 1.6-1.3 2.8-2.6 3.4.3-3.3-1.2-6.5-4.3-8.7.2 3-1.2 5-2.9 6.9C4.4 11.2 5 13.2 5 15.4 5 19.1 7.6 22 12 22z"/><path d="M12 22c-1.9 0-3.2-1.3-3.2-3.1 0-1.6 1-2.7 2.1-3.7.2 1 .9 1.7 1.8 2 0-1.2.5-2.3 1.3-3.1.7 1.1 1.2 2.4 1.2 3.7 0 2.4-1.3 4.2-3.2 4.2z"/>',
+ tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+ cross:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+ bell:'<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+ pin:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/>',
+ truck:'<path d="M3 16V7h11v9M14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+ text:'<path d="M4 6h16M4 11h16M4 16h10"/>',
+ min:'<path d="M5 12h14"/>',
+ vol:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'};
+const alSvg=(k,c='')=>`<svg class="ali ${c}" viewBox="0 0 24 24" aria-hidden="true">${AL_IC[k]}</svg>`;
+function alKind(a){const k=String(a.keyword||'').toUpperCase().replace(/\s/g,'');
+  if(/^(B|BMA|BBMA|F)\d?/.test(k))return['flame','Brand','#ff5a1f'];if(/^(THL|TH|H|VU)/.test(k))return['tool','Technische Hilfe','#3b82f6'];
+  if(/^(RD|N|INF)/.test(k))return['cross','Rettungsdienst','#ef4444'];if(/^(ABC|G|U)/.test(k))return['alert','Gefahrgut','#eab308'];return['bell','Einsatz','#ff3b30']}
 function renderAlarm(){const el=$('#alarm');if(!el)return;const a=alActive();
-  if(!a){el.hidden=true;$('#albar').hidden=true;document.body.classList.remove('alarming');return}
-  if(!AL_SEEN.has(a.id)){AL_SEEN.add(a.id);try{localStorage.setItem('lifeos.alseen',JSON.stringify([...AL_SEEN].slice(-50)))}catch(_){}UI.alMin=false;alTone();if(navigator.vibrate)navigator.vibrate([400,200,400]);if(typeof wakeOn==='function')wakeOn()}
+  if(!a){if(!el.hidden)alStop();el.hidden=true;$('#albar').hidden=true;document.body.classList.remove('alarming');return}
+  if(!AL_SEEN.has(a.id)){AL_SEEN.add(a.id);try{localStorage.setItem('lifeos.alseen',JSON.stringify([...AL_SEEN].slice(-50)))}catch(_){}UI.alMin=false;el.dataset.k='';alTone();if(navigator.vibrate)navigator.vibrate([400,200,400]);if(typeof wakeOn==='function')wakeOn()}
   document.body.classList.add('alarming');
-  const bar=$('#albar');bar.hidden=!UI.alMin;bar.innerHTML=`<span class="aldot"></span><b>EINSATZ ${esc(a.keyword||'')}</b> ${esc(a.kurz||'')} · ${esc(a.address||'')} <span class="alclk">seit ${alClock(a)}</span>`;
+  const [kic,klabel,kcol]=alKind(a);
+  const bar=$('#albar');bar.hidden=!UI.alMin;bar.style.setProperty('--k',kcol);
+  bar.innerHTML=`<span class="aldot"></span>${alSvg(kic)}<b>${esc(a.keyword||'Einsatz')}</b><span class="albsub">${esc([a.kurz,a.address].filter(Boolean).join(' · '))}</span><span class="alclk">${alClock(a)}</span>`;
   el.hidden=!!UI.alMin;if(UI.alMin)return;
-  const map=a.lat!=null?`<iframe class="almap" title="Karte Einsatzort" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${a.lon-.006},${a.lat-.0035},${+a.lon+.006},${+a.lat+.0035}&layer=mapnik&marker=${a.lat},${a.lon}"></iframe>`:'';
+  const key=a.id+'|'+(a.text||'').length+'|'+(a.lat||'')+'|'+(a.address||'')+'|'+(UI.alSt||'');
+  if(el.dataset.k===key){el.querySelectorAll('.alclk').forEach(c=>c.textContent=alClock(a));return}
+  el.dataset.k=key;el.style.setProperty('--k',kcol);
+  const at=new Date(a.at),st=alCfg().station;
   const dest=a.lat!=null?`https://maps.apple.com/?daddr=${a.lat},${a.lon}&dirflg=d`:a.address?mapsUrl(a.address):'';
-  const st=alCfg().station;const key=a.id+'|'+(a.text||'').length+'|'+(a.lat||'')+'|'+(UI.alMin?1:0);
-  if(el.dataset.k===key){const c=el.querySelector('.alclk');if(c)c.textContent='seit '+alClock(a);const s=el.querySelector('.alst');if(s&&UI.alSt)s.textContent=UI.alSt;return}
-  el.dataset.k=key;
-  el.innerHTML=`<div class="alin"><div class="altop"><span class="altag">${a.test?'PROBEALARM':'EINSATZ'}</span><span class="alclk">seit ${alClock(a)}</span><span style="flex:1"></span><span class="alunit">${esc(a.unit||'')}</span></div>
-   <div class="alkw">${esc(a.keyword||a.title||'Alarm')}</div>${a.kurz?`<div class="alkurz">${esc(a.kurz)}</div>`:''}
-   <div class="algrid"><div><div class="aladdr">${a.address?esc(a.address):'<span style="opacity:.6">Adresse nicht erkannt – siehe Alarmtext</span>'}</div>
-    <div class="altext">${esc(a.text||'').replace(/\n/g,'<br>')||'<span style="opacity:.6">Nur Stichwort übermittelt – Details in aPager PRO.</span>'}</div>
-    <div class="alact">${dest?`<a class="albtn main" href="${dest}" target="_blank" rel="noopener">${ic('map')} Einsatzort</a>`:''}${st?`<a class="albtn" href="${mapsUrl(st)}" target="_blank" rel="noopener">🚒 Gerätehaus</a>`:''}<button class="albtn" data-act="alMin">Minimieren</button><button class="albtn ok" data-act="alAck">${ic('check')} Quittieren</button></div>
-    ${st?`<div class="alst small">${esc(UI.alSt||'')}</div>`:''}</div>${map}</div></div>`;
-  if(st&&CLOUD&&USER&&!UI.alStFor){UI.alStFor=a.id;callFn('route-time',{action:'compute',to:st}).then(r=>{UI.alSt=`Zum Gerätehaus ca. ${r.minutes} Min (${String(r.km).replace('.',',')} km)`;el.dataset.k='';renderAlarm()}).catch(()=>{})}}
+  const map=a.lat!=null?`<iframe class="almapf" title="Karte Einsatzort" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${a.lon-.008},${a.lat-.0045},${+a.lon+.008},${+a.lat+.0045}&layer=mapnik&marker=${a.lat},${a.lon}"></iframe>`
+    :`<div class="almapnone">${alSvg('pin')}<b>Keine Kartenposition</b><span>${a.address?'Adresse wurde nicht gefunden':'Es wurde keine Adresse übermittelt'}</span></div>`;
+  el.innerHTML=`<div class="alglow"></div><div class="alsweep"></div>
+  <div class="alwrap">
+   <header class="alhead"><span class="alpill ${a.test?'probe':''}"><span class="aldot"></span>${a.test?'Probealarm':'Einsatz'}</span><span class="alchip"><span class="alclk">${alClock(a)}</span><small>seit ${hm(at)} Uhr</small></span>${a.unit?`<span class="alchip">${alSvg('truck')}${esc(a.unit)}</span>`:''}<span style="flex:1"></span><button class="alicon" data-act="alSound" title="Ton aus/an" aria-label="Ton">${alSvg('vol')}</button><button class="alicon" data-act="alMin" title="Minimieren" aria-label="Minimieren">${alSvg('min')}</button></header>
+   <div class="albody">
+    <section class="alleft">
+     <div class="alhero"><div class="alkic">${alSvg(kic)}</div><div><div class="alcat">${klabel}</div><div class="alkw">${esc(a.keyword||a.title||'Alarm')}</div></div></div>
+     ${a.kurz?`<div class="alkurz">${esc(a.kurz)}</div>`:''}
+     <div class="alcard aladdr"><div class="allbl">${alSvg('pin')}Einsatzort</div><div class="aladdrt">${a.address?esc(a.address):'<span class="almuted">Nicht erkannt – siehe Alarmtext</span>'}</div>${st?`<div class="alstat">${alSvg('truck')}${esc(UI.alSt||(CLOUD&&USER?'Fahrzeit zum Gerätehaus wird berechnet …':'Fahrzeit zum Gerätehaus in der verbundenen App'))}</div>`:''}</div>
+     <div class="alcard altext"><div class="allbl">${alSvg('text')}Alarmtext</div><div class="altxt">${a.text?esc(a.text).replace(/\n/g,'<br>'):'<span class="almuted">Nur Stichwort übermittelt – Details in aPager PRO.</span>'}</div></div>
+    </section>
+    <section class="almap">${map}${a.address?`<div class="almaptag">${alSvg('pin')}${esc(a.address)}</div>`:''}</section>
+   </div>
+   <footer class="alfoot">${dest?`<a class="alb alb-main" href="${dest}" target="_blank" rel="noopener">${alSvg('pin')}Navigation zum Einsatzort</a>`:''}${st?`<a class="alb" href="${mapsUrl(st)}" target="_blank" rel="noopener">${alSvg('truck')}Zum Gerätehaus</a>`:''}<span style="flex:1"></span><button class="alb alb-ok" data-act="alAck">${ic('check')}Quittieren</button></footer>
+  </div>`;
+  if(st&&CLOUD&&USER&&UI.alStFor!==a.id){UI.alStFor=a.id;UI.alSt='';callFn('route-time',{action:'compute',to:st}).then(r=>{UI.alSt=`Gerätehaus in ca. ${r.minutes} Min · ${String(r.km).replace('.',',')} km`;renderAlarm()}).catch(()=>{UI.alSt='Fahrzeit nicht verfügbar';renderAlarm()})}}
+
 Object.assign(A,{
- alMin(){UI.alMin=true;renderAlarm()},
+ alMin(){UI.alMin=true;alStop();renderAlarm()},
+ alSound(){if(AL_SND.src||$('#alarm').classList.contains('sounding'))alStop();else alTone(true)},
+ alToneTest(){alTone(true);toast('Alarmton – bitte Lautstärke prüfen')},
  alOpen(){UI.alMin=false;$('#alarm').dataset.k='';renderAlarm()},
- alAck(){const a=alActive();if(!a)return;a.ack=true;a.ackAt=new Date().toISOString();UI.alStFor=null;UI.alSt='';render();renderAlarm();toast('Alarm quittiert')},
+ alAck(){alStop();const a=alActive();if(!a)return;a.ack=true;a.ackAt=new Date().toISOString();UI.alStFor=null;UI.alSt='';render();renderAlarm();toast('Alarm quittiert')},
  alarmSetup(){const c=alCfg(),u=alUrl();
   openModal(`<h2>Feuerwehr-Alarm</h2><p class="small muted">Kommt in aPager PRO ein Einsatz rein, zeigt Life OS auf allen Geräten ein großes Alarmfenster mit Stichwort, Adresse, Karte und Alarmtext.</p>
   ${CLOUD?(u?`<div class="field"><label>Deine Alarm-Adresse (geheim halten)</label><div style="display:flex;gap:6px"><input id="al-url" value="${esc(u)}" readonly><button class="btn small" data-act="alCopy">Kopieren</button></div></div>`:`<p><button class="btn" data-act="alKey">Alarm-Adresse erzeugen</button></p>`):'<p class="small" style="color:var(--warn)">Funktioniert nur in der verbundenen App (Supabase).</p>'}
   <div class="field"><label for="al-station">Gerätehaus (für Route und Fahrzeit)</label><input id="al-station" data-addr value="${esc(c.station||'')}" placeholder="z. B. Feuerwehrhaus, Straße Nr., Ort"></div>
-  <div class="frow"><div class="field"><label for="al-min">Alarm anzeigen für (Minuten)</label><input id="al-min" inputmode="numeric" value="${c.minutes||60}"></div><div class="field"><label>Optionen</label><label class="small" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="al-sound" ${c.sound!==false?'checked':''}>Alarmton am Gerät</label><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="al-push" ${c.push!==false?'checked':''}>Push an Life OS</label></div></div>
+  <div class="frow"><div class="field"><label for="al-min">Alarm anzeigen für (Minuten)</label><input id="al-min" inputmode="numeric" value="${c.minutes||60}"></div><div class="field"><label>Optionen</label><label class="small" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="al-sound" ${c.sound!==false?'checked':''}>Alarmton (Pagerton) am Gerät</label><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="al-push" ${c.push!==false?'checked':''}>Push an Life OS</label></div></div>
+  <div class="frow"><div class="field"><label for="al-secs">Ton wiederholen</label><select id="al-secs">${[[5,'einmal (5 s)'],[15,'15 Sekunden'],[30,'30 Sekunden'],[60,'1 Minute'],[600,'bis Quittieren']].map(([v,l])=>`<option value="${v}" ${(+c.soundSecs||30)===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="field"><label for="al-vol">Lautstärke ${c.volume||100} %</label><input id="al-vol" type="range" min="10" max="100" step="10" value="${c.volume||100}" style="padding:0"></div></div>
+  <div class="mfoot" style="justify-content:flex-start;margin-top:-4px"><button class="btn small ghost" data-act="alToneTest">▶ Ton testen</button><span class="small muted">Auf dem iPad: Lautlos-Schalter aus und Lautstärke hoch. Life OS muss geöffnet sein.</span></div>
   <div class="grp">1 · iPhone: Kurzbefehl-Automation (iOS 27)</div>
   <ol class="small" style="padding-left:18px;margin:4px 0">
    <li>Kurzbefehle → <b>Automation</b> → <b>+</b> → <b>Benachrichtigung</b> → App: <b>aPager PRO</b> → <b>Sofort ausführen</b>.</li>
@@ -1740,7 +1815,7 @@ Object.assign(A,{
   <p class="small">aPager PRO → Einstellungen → <b>Smart Home → Webhooks</b> → Webhook 1: URL = deine Alarm-Adresse, Methode <b>POST</b>, „Einheitenkennung“ und „Stichwort“ übertragen → Testen → Speichern. Liefert nur Stichwort und Einheit, kommt aber auch ohne iOS 27. Kommen beide Meldungen, fasst Life OS sie zu einem Einsatz zusammen.</p>
   <p class="small muted">Datenschutz: Alarme werden auf deinem Server nach 48 Stunden automatisch gelöscht. Life OS ersetzt nicht die Alarmierung durch aPager PRO.</p>
   <div class="mfoot" style="flex-wrap:wrap">${u?`<button class="btn ghost" data-act="alTest">Probealarm senden</button><button class="btn ghost" data-act="alKey" data-new="1">Neue Adresse</button>`:''}${CLOUD?'':'<button class="btn ghost" data-act="alDemo">Vorschau zeigen</button>'}<button class="btn" data-act="alSave">Speichern</button></div>`,{noFocus:true})},
- alSave(){const c=alCfg();c.station=$('#al-station').value.trim();c.minutes=Math.max(5,Math.min(240,parseInt($('#al-min').value)||60));c.sound=$('#al-sound').checked;c.push=$('#al-push').checked;closeModal();save();toast('Gespeichert')},
+ alSave(){const c=alCfg();c.station=$('#al-station').value.trim();c.minutes=Math.max(5,Math.min(240,parseInt($('#al-min').value)||60));c.sound=$('#al-sound').checked;c.push=$('#al-push').checked;c.soundSecs=+$('#al-secs').value||30;c.volume=+$('#al-vol').value||100;closeModal();save();toast('Gespeichert')},
  alKey(d){if(d.new&&!confirmNew())return;const a=new Uint8Array(18);crypto.getRandomValues(a);S.settings.alarmKey=[...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,28);save();pushNow&&CLOUD&&USER&&pushNow().catch(()=>{});A.alarmSetup();toast(d.new?'Neue Adresse – im Kurzbefehl und aPager ersetzen':'Alarm-Adresse erzeugt')},
  alCopy(){const v=$('#al-url').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Adresse kopiert'),()=>{$('#al-url').select();toast('Markiert – jetzt kopieren')})},
  async alTest(){A.alSave();await (CLOUD&&USER?pushNow():Promise.resolve()).catch(()=>{});toast('Probealarm wird gesendet …');
@@ -1894,7 +1969,7 @@ async function geocode(city){try{const r=await fetch(`https://geocoding-api.open
 /* ---------- Boot ---------- */
 renderStatic();applyTheme();render();introHeader();loadWeather();
 if(CLOUD)startCloud();
-$('.foot').textContent=CLOUD?'Life OS · v1.5 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.5 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
+$('.foot').textContent=CLOUD?'Life OS · v1.5.1 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.5.1 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
 if(location.hash==='#morgen'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(!(CLOUD&&!USER))showMorning();else UI.morningAfterLogin=true},700)}
 else if(/^#w-/.test(location.hash)){const w=location.hash.slice(3);setTimeout(()=>flash(w),400);history.replaceState(null,'',location.pathname+location.search)}
 renderNight();
