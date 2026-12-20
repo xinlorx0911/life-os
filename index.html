@@ -361,6 +361,37 @@ button:active,.qa:active,.kp:active,.btn:active{transform:scale(.95)!important;t
 .rmv svg{width:15px;height:15px}
 .rmv:hover,.rmv:focus-visible{opacity:1;color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
 .inv .rmv:hover{color:var(--bad)}
+
+/* Eigene Seiten (Fahrtenbuch) */
+.page{position:fixed;top:0;right:0;bottom:0;left:96px;z-index:19;overflow:auto;background:var(--bg);padding:max(20px,env(safe-area-inset-top)) 22px 40px 0;animation:fadeup .35s var(--ease)}
+.page[hidden]{display:none}
+body.paged{overflow:hidden}
+body.paged .hrow.stuck{visibility:hidden}
+.pgtop{display:flex;align-items:flex-start;gap:12px}.pgtop>div{flex:1}.pgx{width:42px;height:42px;font-size:16px}
+.pgbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.fbsel{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;font-weight:600}
+.fbkps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.fbk{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:var(--sh1),var(--hl)}
+.fbk .l{font:500 9.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.fbk .v{font:600 24px/1.2 var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:4px}.fbk .s{font-size:12px;color:var(--muted)}
+.fbchain{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;border-radius:999px;padding:6px 12px;margin-bottom:12px}
+.fbchain.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}.fbchain.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.mono{font-family:var(--mono);font-size:11px}
+.fbtable{margin-top:12px;padding:8px 10px}
+.fbrow{display:grid;grid-template-columns:40px 110px 130px 130px minmax(0,1fr) 120px;gap:10px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line);border-radius:12px;cursor:pointer;transition:background .2s}
+.fbrow:hover{background:var(--row)}.fbrow:last-child{border-bottom:0}
+.fbhead{font:500 9.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);cursor:default}.fbhead:hover{background:none}
+.fbnr{font:600 13px var(--mono);color:var(--muted)}
+.fbd b,.fbkm b{display:block;font:600 14px var(--disp);font-variant-numeric:tabular-nums}.fbd span,.fbkm span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fbtype{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.fbflags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.fbflags span{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--card2);color:var(--muted)}
+.fbrow.storno .fbd,.fbrow.storno .fbkm,.fbrow.storno .fbmain{text-decoration:line-through;opacity:.5}
+.fbgap{font-size:12.5px;color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:12px;padding:8px 12px;margin:6px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.fbgap.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.fbhist{font-size:12.5px;padding:8px 0;border-bottom:1px solid var(--line)}
+.fbcalc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 10px}
+#fbForm .fbdienst,#fbForm .fbarbeit{display:none}#fbForm.t-dienst .fbdienst{display:block}#fbForm.t-arbeit .fbarbeit{display:block}
+.fbseg{display:flex}.fbseg button{flex:1;padding:8px 10px;font-size:13px}
+@media (max-width:940px){.fbkps{grid-template-columns:repeat(3,minmax(0,1fr))}.fbrow{grid-template-columns:34px 96px 110px minmax(0,1fr)}.fbrow>div:nth-child(4),.fbrow>div:nth-child(6){display:none}}
+@media (max-width:680px){.page{left:0;padding-left:14px;padding-right:14px}.fbkps{grid-template-columns:repeat(2,minmax(0,1fr))}.fbrow{grid-template-columns:30px 1fr auto}.fbrow>div:nth-child(5){grid-column:2/4}.fbhead{display:none}}
 </style>
 </head>
 <body>
@@ -375,6 +406,7 @@ button:active,.qa:active,.kp:active,.btn:active{transform:scale(.95)!important;t
   <div class="foot">Life OS · v0.3</div>
 </div>
 <script src="config.js"></script>
+<section class="page" id="page" hidden></section>
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 <div id="night" hidden data-act="wake"></div>
@@ -502,9 +534,9 @@ function seed(){
   };
 }
 
-function emptyState(){const s=seed();for(const k of ['events','tasks','tx','subs','bills','shopping','notes','health','insurances','deadlines'])s[k]=[];s.routines.forEach(r=>r.days=[]);s.water.count=0;return s}
+function emptyState(){const s=seed();for(const k of ['events','tasks','tx','subs','bills','shopping','notes','health','insurances','deadlines','trips'])s[k]=[];s.routines.forEach(r=>r.days=[]);s.water.count=0;return s}
 if(!S||!S.widgets) S=CLOUD?emptyState():seed();
-function migrate(){['events','tasks','tx','subs','bills','shopping','routines','recipes','notes','health','insurances','deadlines'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});if(!S.settings.night)S.settings.night={on:true,from:'22:00',to:'06:30'};if(S.settings&&S.settings.city==='Berlin'&&+S.settings.lat===52.52&&!S.settings.cityChosen)Object.assign(S.settings,{city:'Kronach',lat:50.2412,lon:11.3280,cityChosen:true});const o=S.widgets.order;if(o.includes('finanzen')||!o.includes('budget')){S.widgets.order=[...ORDER];S.widgets.hidden=S.widgets.hidden.filter(k=>META[k])}
+function migrate(){['events','tasks','tx','subs','bills','shopping','routines','recipes','notes','health','insurances','deadlines','trips'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});if(!S.settings.night)S.settings.night={on:true,from:'22:00',to:'06:30'};if(S.settings&&S.settings.city==='Berlin'&&+S.settings.lat===52.52&&!S.settings.cityChosen)Object.assign(S.settings,{city:'Kronach',lat:50.2412,lon:11.3280,cityChosen:true});const o=S.widgets.order;if(o.includes('finanzen')||!o.includes('budget')){S.widgets.order=[...ORDER];S.widgets.hidden=S.widgets.hidden.filter(k=>META[k])}
   ORDER.forEach(k=>{if(!S.widgets.order.includes(k))S.widgets.order.push(k)});S.widgets.order=S.widgets.order.filter(k=>META[k])}
 migrate();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(CLOUD)schedulePush()}
@@ -643,7 +675,7 @@ function renderOne(k,pre){const el=$('#w-'+k);if(!el)return;const a=document.act
   if(el.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){if(a.id&&!a.value){const id=a.id;el.outerHTML=html;const n=document.getElementById(id);n&&n.focus({preventScroll:true});return}DIRTY.add(k);delete HTMLC[k];return}
   el.outerHTML=html}
 document.addEventListener('focusout',()=>setTimeout(()=>{for(const k of [...DIRTY]){const el=$('#w-'+k);if(el&&!el.contains(document.activeElement)){DIRTY.delete(k);renderOne(k)}}},50));
-const SIDE=[['home','Übersicht',null],['cal','Termine','kalender'],['check','Aufgaben','aufgaben'],['wallet','Finanzen','budget'],['receipt','Rechnungen','rechnungen'],['pot','Rezepte','kochen'],['cart','Einkauf','einkauf'],['spark','Routinen','routinen'],['shield','Versicherungen','versicherungen'],['clock','Fristen','fristen']];
+const SIDE=[['home','Übersicht',null],['cal','Termine','kalender'],['check','Aufgaben','aufgaben'],['wallet','Finanzen','budget'],['receipt','Rechnungen','rechnungen'],['pot','Rezepte','kochen'],['cart','Einkauf','einkauf'],['spark','Routinen','routinen'],['shield','Versicherungen','versicherungen'],['clock','Fristen','fristen'],['car','Fahrtenbuch','@fahrtenbuch']];
 function renderSide(){const dark=document.documentElement.dataset.theme==='dark',ed=document.body.classList.contains('editing');
   $('#side').innerHTML=`<div class="logo">L</div>${SIDE.map(([i,l,w],n)=>`<button class="${n===0?'on':''}" data-act="goto" data-w="${w||''}" title="${l}" aria-label="${l}">${ic(i)}</button>`).join('')}<div class="sp"></div><button data-act="conn" title="Verbindungen" aria-label="Verbindungen">${ic('link')}</button><button class="${ed?'on':''}" data-act="editMode" title="Widgets anpassen" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" title="Hell/Dunkel" aria-label="Hell oder dunkel">${ic(dark?'sun':'moon')}</button><button data-act="settings" title="Einstellungen" aria-label="Einstellungen">${ic('gear')}</button>`}
 let WX=null;
@@ -652,7 +684,7 @@ function renderHeader(){const n=new Date(),h=n.getHours();
   const ev=eventsOn(today()).length,od=S.tasks.filter(x=>!x.done&&x.due&&daysUntil(x.due)<0).length+S.bills.filter(b=>billStatus(b)==='überfällig').length;
   const out=sumOut(monthTx());
   const kp=(i,l,v,c='',w='')=>`<${w?'button':'div'} class="kp ${c}"${w?` data-act="goto" data-w="${w}"`:''}><span class="c">${ic(i)}</span><div><div class="l">${l}</div><div class="v">${v}</div></div></${w?'button':'div'}>`;
-  $('#kpis').innerHTML=kp('clock','Uhrzeit',hm(n))+kp(WX?WX.icon:'cloud',esc(S.settings.city),WX?`${WX.t}°<small> ${WX.txt}</small>`:'—<small> offline</small>')+kp('cal','Termine',`${ev}<small> heute</small>`,'','kalender')+`<button style="text-align:left" data-act="conn">${kp('repeat','Sync',SYNC.state==='demo'?'Demo':SYNC.state==='ok'?hm(SYNC.at):SYNC.state==='offline'?'offline':SYNC.state==='fehler'?'<span style="color:var(--bad)">Fehler</span>':'…')}</button>`+(()=>{const m=muellEvents().filter(e=>daysUntil(iso(evDate(e)))===1);return m.length?kp('trash','Müll morgen',esc(m.map(e=>e.title).join(', ')),'','muell'):''})()+(()=>{const f=(typeof frItems==='function'?frItems():[]).filter(x=>x.n<=14);return f.length?kp('clock','Fristen',`${f.length}<small> ${f[0].n<0?'überfällig':f[0].n===0?'heute':'in '+f[0].n+' T.'}</small>`,'','fristen'):''})()+kp('alert','Überfällig',`${od}`,'hide-s','aufgaben')+kp('coin','Ausgaben',eur0(out),'hide-s','ausgaben')+`<button class="kp date hide-s" data-act="report" title="Tagesbericht als PDF"><div class="v">${n.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</div><div class="s">Tagesbericht ↓</div></button><div class="mtools"><button data-act="conn" aria-label="Verbindungen">${ic('link')}</button><button data-act="editMode" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" aria-label="Hell oder dunkel">${ic('moon')}</button><button data-act="settings" aria-label="Einstellungen">${ic('gear')}</button></div>`}
+  $('#kpis').innerHTML=kp('clock','Uhrzeit',hm(n))+kp(WX?WX.icon:'cloud',esc(S.settings.city),WX?`${WX.t}°<small> ${WX.txt}</small>`:'—<small> offline</small>')+kp('cal','Termine',`${ev}<small> heute</small>`,'','kalender')+`<button style="text-align:left" data-act="conn">${kp('repeat','Sync',SYNC.state==='demo'?'Demo':SYNC.state==='ok'?hm(SYNC.at):SYNC.state==='offline'?'offline':SYNC.state==='fehler'?'<span style="color:var(--bad)">Fehler</span>':'…')}</button>`+(()=>{const m=muellEvents().filter(e=>daysUntil(iso(evDate(e)))===1);return m.length?kp('trash','Müll morgen',esc(m.map(e=>e.title).join(', ')),'','muell'):''})()+(()=>{const f=(typeof frItems==='function'?frItems():[]).filter(x=>x.n<=14);return f.length?kp('clock','Fristen',`${f.length}<small> ${f[0].n<0?'überfällig':f[0].n===0?'heute':'in '+f[0].n+' T.'}</small>`,'','fristen'):''})()+kp('alert','Überfällig',`${od}`,'hide-s','aufgaben')+kp('coin','Ausgaben',eur0(out),'hide-s','ausgaben')+`<button class="kp date hide-s" data-act="report" title="Tagesbericht als PDF"><div class="v">${n.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</div><div class="s">Tagesbericht ↓</div></button><div class="mtools"><button data-act="goto" data-w="@fahrtenbuch" aria-label="Fahrtenbuch">${ic('car')}</button><button data-act="conn" aria-label="Verbindungen">${ic('link')}</button><button data-act="editMode" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" aria-label="Hell oder dunkel">${ic('moon')}</button><button data-act="settings" aria-label="Einstellungen">${ic('gear')}</button></div>`}
 const QA=[['newTask','Aufgabe','check',1],['newEvent','Termin','cal'],['newTx','Ausgabe','coin'],['newBill','Rechnung','receipt'],['newShop','Einkauf','cart'],['gotoRecipes','Rezept','pot'],['route','Route','map'],['focusNote','Notiz','note']];
 function renderStatic(){$('#quick').innerHTML=QA.map(([a,l,i,p])=>`<button class="qa ${p?'primary':''}" data-act="${a}">${ic(p?'plus':i)}${l}</button>`).join('')}
 const HTMLC={};
@@ -685,7 +717,7 @@ function flash(k){if(S.widgets.hidden.includes(k)){S.widgets.hidden=S.widgets.hi
   el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');clearTimeout(flash.t);flash.t=setTimeout(()=>el.classList.remove('flash'),700)}
 let SPY_LOCK=0;function setActiveSide(w){SPY_LOCK=Date.now();document.querySelectorAll('.side [data-act=goto]').forEach(b=>b.classList.toggle('on',(b.dataset.w||'')===w))}
 addEventListener('scroll',()=>{if(Date.now()-SPY_LOCK<600)return;clearTimeout(setActiveSide.t);setActiveSide.t=setTimeout(()=>{let best='',bd=1e9;if(scrollY<120){document.querySelectorAll('.side [data-act=goto]').forEach(b=>b.classList.toggle('on',!b.dataset.w));return}
-  document.querySelectorAll('.side [data-act=goto]').forEach(b=>{const w=b.dataset.w;if(!w)return;const el=$('#w-'+w);if(!el)return;const d=Math.abs(el.getBoundingClientRect().top-80);if(d<bd){bd=d;best=w}});
+  document.querySelectorAll('.side [data-act=goto]').forEach(b=>{const w=b.dataset.w;if(!w||w[0]==='@')return;const el=$('#w-'+w);if(!el)return;const d=Math.abs(el.getBoundingClientRect().top-80);if(d<bd){bd=d;best=w}});
   document.querySelectorAll('.side [data-act=goto]').forEach(b=>b.classList.toggle('on',(b.dataset.w||'')===best))},80)},{passive:true});
 
 /* ---------- Actions ---------- */
@@ -768,7 +800,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.ke
 document.addEventListener('change',e=>{if(e.target.id==='importIn'&&e.target.files[0]){e.target.files[0].text().then(t=>{try{const d=JSON.parse(t);if(!d.widgets)throw 0;S=d;migrate();closeModal();applyTheme();render();loadWeather();toast('Import erfolgreich')}catch(_){toast('Ungültige Datei')}})}});
 
 /* ---------- Cloud-Sync (Supabase) ---------- */
-const KIND={events:'event',tasks:'task',tx:'tx',subs:'sub',bills:'bill',shopping:'shop',routines:'routine',recipes:'recipe',notes:'note',health:'health',insurances:'ins',deadlines:'frist'};
+const KIND={events:'event',tasks:'task',tx:'tx',subs:'sub',bills:'bill',shopping:'shop',routines:'routine',recipes:'recipe',notes:'note',health:'health',insurances:'ins',deadlines:'frist',trips:'fahrt'};
 const COLL=Object.fromEntries(Object.entries(KIND).map(([c,k])=>[k,c]));
 const SKEY='lifeos.cloud.synced',SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.0';
 let sb=null,USER=null,SYNCED={},pushTimer=null,pullTimer=null,pushing=null;
@@ -1304,6 +1336,206 @@ function routeResult(d){const from=d.from.trim(),via=d.via.trim(),to=d.to.trim()
     const n=new Date(Date.now()+r.minutes*60000+(via?10*60000:0));
     el.insertAdjacentHTML('afterend',`<div class="small muted">${r.legs&&r.legs.length>1?r.legs.map((g,i)=>`${i?'Zwischenziel → Ziel':'Start → Zwischenziel'}: ${g.minutes} Min`).join(' · ')+' · ':''}inkl. ${r.trafficPct} % Verkehrsaufschlag · los jetzt = an ca. ${hm(n)} Uhr${via?' (mit 10 Min Stopp)':''}</div>`)})
   .catch(err=>{const el=$('#rres');if(el)el.innerHTML=`<span style="font-size:15px;color:var(--bad)">${esc(err.message)}</span>`})}
+/* =====================================================================
+   Fahrtenbuch – eigene Seite (nur über die Seitenleiste)
+   Grundsätze: Einträge sind nach dem Speichern unveränderbar (auch auf dem
+   Server per Trigger). Korrekturen und Stornos sind eigene, begründete
+   Einträge; alles hängt in einer SHA-256-Kette.
+   ===================================================================== */
+const FB_TYPES={dienst:['Dienstlich','#1f6feb'],privat:['Privat','#8b8b92'],arbeit:['Wohnung – Arbeit','#ff5a1f']};
+const FB_FIELDS=['nr','vid','date','t1','t2','km1','km2','type','from','to','route','purpose','partner','note','createdAt','corr','storno','reason','prev'];
+const fbCfg=()=>{S.settings.fb=S.settings.fb||{vehicles:[],vid:null};return S.settings.fb};
+const fbVeh=()=>{const c=fbCfg();return c.vehicles.find(v=>v.id===c.vid)||c.vehicles[0]||null};
+async function fbHash(e){const s=JSON.stringify(FB_FIELDS.map(k=>e[k]??null));if(!(window.crypto&&crypto.subtle))return 'nohash';const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const fbRaw=()=>[...(S.trips||[])].sort((a,b)=>a.nr-b.nr||(a.createdAt<b.createdAt?-1:1));
+// Wirksame Fahrten (Original + letzte Korrektur, Stornos markiert)
+function fbTrips(vid){const raw=fbRaw(),out=[];
+  for(const e of raw){if(e.corr||e.storno)continue;if(vid&&e.vid!==vid)continue;
+    const cs=raw.filter(x=>x.corr===e.id),st=raw.find(x=>x.storno===e.id),cur=cs.length?{...cs[cs.length-1],id:e.id,nr:e.nr,createdAt:e.createdAt,recordedAt:e.recordedAt}:e;
+    out.push({...cur,orig:e,corrections:cs,stornoEntry:st,late:daysUntil(e.date)<-7&&iso(new Date(e.createdAt))>iso(addDays(dOf(e.date),7))})}
+  return out.sort((a,b)=>a.km1-b.km1||(a.date<b.date?-1:1))}
+let FB_CHAIN={ok:true,n:0,at:null,bad:null,last:''};
+async function fbVerify(){const raw=fbRaw();let prev='GENESIS';for(const e of raw){const h=await fbHash(e);if(e.prev!==prev||h!==e.hash){FB_CHAIN={ok:false,n:raw.length,bad:e.nr,at:new Date(),last:prev};return FB_CHAIN}prev=e.hash}FB_CHAIN={ok:true,n:raw.length,at:new Date(),bad:null,last:prev};return FB_CHAIN}
+async function fbAppend(e){const raw=fbRaw(),last=raw[raw.length-1];const o={...e,id:uid(),nr:(last?last.nr:0)+1,prev:last?last.hash:'GENESIS',createdAt:new Date().toISOString()};o.hash=await fbHash(o);(S.trips=S.trips||[]).push(o);await fbVerify();return o}
+const fbKmFmt=n=>(+n||0).toLocaleString('de-DE');
+const fbDate=d=>dOf(d).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+function fbLastKm(vid){const t=fbTrips(vid).filter(x=>!x.stornoEntry);const v=fbCfg().vehicles.find(x=>x.id===vid);return t.length?Math.max(...t.map(x=>+x.km2)):(v?+v.startKm||0:0)}
+
+/* ---------- Seite öffnen / schließen ---------- */
+function openPage(p){UI.page=p;document.body.classList.add('paged');$('#page').hidden=false;renderPage();$('#page').scrollTop=0;setActiveSide('@'+p);if(p==='fahrtenbuch')fbVerify().then(()=>UI.page==='fahrtenbuch'&&renderPage())}
+function closePage(){if(!UI.page)return;UI.page=null;document.body.classList.remove('paged');$('#page').hidden=true}
+function renderPage(){if(UI.page!=='fahrtenbuch')return;$('#page').innerHTML=fbPageHTML()}
+{const g=A.goto;A.goto=function(d,el){if(String(d.w||'').startsWith('@')){if(!CLOUD&&!(S.trips||[]).length&&!fbCfg().vehicles.length)fbDemo().then(()=>openPage(d.w.slice(1)));else openPage(d.w.slice(1));return}closePage();g(d,el)}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.page&&!$('#scrim').classList.contains('open'))closePage()});
+
+function fbPageHTML(){
+  const c=fbCfg(),v=fbVeh();
+  const top=`<div class="pgtop"><div><div class="crumb">Life OS <span>/</span> <b>Fahrtenbuch</b></div><h1>Fahrtenbuch${v?` <span>${esc(v.plate)}</span>`:''}</h1></div><button class="rb pgx" data-act="pageClose" aria-label="Schließen" title="Zurück zum Dashboard">✕</button></div>`;
+  if(!v)return top+`<div class="card" style="max-width:640px"><div class="ch"><div class="ti"><h3>Fahrzeug anlegen</h3><div class="st">Einmalig – danach trägst du nur noch Fahrten ein.</div></div></div>
+    <p class="small muted">Das Fahrtenbuch wird in geschlossener Form geführt: Einträge sind nach dem Speichern nicht mehr änderbar, Korrekturen und Stornos werden mit Begründung und Zeitstempel protokolliert und erscheinen im Ausdruck.</p>
+    <button class="btn" data-act="fbVehicle">${ic('car')} Fahrzeug anlegen</button></div>`;
+  const yrs=[...new Set(fbTrips(v.id).map(t=>t.date.slice(0,4)).concat(String(new Date().getFullYear())))].sort().reverse();
+  const Y=UI.fbYear&&yrs.includes(UI.fbYear)?UI.fbYear:yrs[0],M=UI.fbMonth??'';
+  const all=fbTrips(v.id),inY=all.filter(t=>t.date.startsWith(Y)),valid=inY.filter(t=>!t.stornoEntry);
+  const km=t=>Math.max(0,(+t.km2||0)-(+t.km1||0)),sum=ty=>valid.filter(t=>t.type===ty).reduce((a,t)=>a+km(t),0),tot=valid.reduce((a,t)=>a+km(t),0);
+  const pct=x=>(tot?Math.round(x/tot*1000)/10:0).toLocaleString('de-DE');
+  const kp=(l,val,sub='')=>`<div class="fbk"><div class="l">${l}</div><div class="v">${val}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`;
+  const ch=FB_CHAIN;
+  const badge=`<div class="fbchain ${ch.ok?'ok':'bad'}">${ch.ok?`✓ Unveränderbar gespeichert · ${ch.n} Einträge · Prüfkette intakt`:`⚠ Prüfkette unterbrochen bei Eintrag Nr. ${ch.bad}`}${ch.last&&ch.ok&&ch.n?` · <span class="mono">${ch.last.slice(0,12)}…</span>`:''}</div>`;
+  const months=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+  const mchips=`<div class="chips" style="margin:0">${['',...months.map((_,i)=>String(i+1).padStart(2,'0'))].map(m=>{const n=m?inY.filter(t=>t.date.slice(5,7)===m).length:inY.length;return (m===''||n)?`<button class="chip ${M===m?'on':''}" data-act="fbMonth" data-m="${m}">${m?months[+m-1]:'Ganzes Jahr'}${n?` <span style="opacity:.6">${n}</span>`:''}</button>`:''}).join('')}</div>`;
+  const list=inY.filter(t=>!M||t.date.slice(5,7)===M);
+  // Lücken im Kilometerstand erkennen
+  const rows=[];let prev=null;const sorted=[...all].filter(t=>!t.stornoEntry);
+  for(const t of list){const i=sorted.indexOf(t),p=i>0?sorted[i-1]:null,startKm=p?+p.km2:+v.startKm;
+    if(!t.stornoEntry&&+t.km1>startKm)rows.push(`<div class="fbgap">⚠ Lücke im Kilometerstand: ${fbKmFmt(startKm)} → ${fbKmFmt(t.km1)} (${fbKmFmt(t.km1-startKm)} km)${p?' nach Nr. '+p.nr:''} <button class="chip" data-act="fbGap" data-a="${startKm}" data-b="${t.km1}" data-d="${p?p.date:t.date}">als Fahrt nachtragen</button></div>`);
+    if(!t.stornoEntry&&+t.km1<startKm)rows.push(`<div class="fbgap bad">⚠ Kilometerstand überschneidet sich mit Nr. ${p?p.nr:''} (${fbKmFmt(t.km1)} < ${fbKmFmt(startKm)}) – bitte per Korrektur klären</div>`);
+    const [tl,tc]=FB_TYPES[t.type]||['?','#888'];
+    rows.push(`<div class="fbrow ${t.stornoEntry?'storno':''}" data-act="fbDetail" data-id="${t.id}"><div class="fbnr">${t.nr}</div><div class="fbd"><b>${fbDate(t.date)}</b><span>${t.t1||''}${t.t2?'–'+t.t2:''}</span></div><div class="fbkm"><b>${fbKmFmt(km(t))} km</b><span>${fbKmFmt(t.km1)} → ${fbKmFmt(t.km2)}</span></div><div><span class="fbtype" style="--c:${tc}">${tl}</span></div><div class="fbmain"><div class="tt">${t.type==='privat'?'<span class="muted">Privatfahrt</span>':esc(t.to||'')}</div><div class="sub">${[t.purpose,t.partner].filter(Boolean).map(esc).join(' · ')}${t.route?' · über '+esc(t.route):''}</div></div><div class="fbflags">${t.corrections.length?`<span title="korrigiert">✎ ${t.corrections.length}</span>`:''}${t.stornoEntry?'<span>storniert</span>':''}${t.late?'<span title="mehr als 7 Tage nach der Fahrt erfasst">nachgetragen</span>':''}</div></div>`)}
+  const head=`<div class="fbrow fbhead"><div>Nr.</div><div>Datum · Zeit</div><div>Strecke</div><div>Art</div><div>Ziel · Zweck · Geschäftspartner</div><div></div></div>`;
+  return top+`<div class="pgbar"><button class="btn" data-act="fbNew">${ic('plus')} Neue Fahrt</button><button class="btn ghost" data-act="fbPdf">${ic('receipt')} PDF fürs Finanzamt</button><button class="btn ghost" data-act="fbCsv">CSV</button><span style="flex:1"></span>${c.vehicles.length>1?`<select class="fbsel" data-chg="fbVid">${c.vehicles.map(x=>`<option value="${x.id}" ${x.id===v.id?'selected':''}>${esc(x.plate)}${x.name?' · '+esc(x.name):''}</option>`).join('')}</select>`:''}<select class="fbsel" data-chg="fbYear">${yrs.map(y=>`<option ${y===Y?'selected':''}>${y}</option>`).join('')}</select><button class="btn ghost" data-act="fbVehicle">${ic('car')} Fahrzeug</button></div>
+  <div class="fbkps">${kp('Kilometerstand',fbKmFmt(fbLastKm(v.id)),esc(v.name||v.plate))}${kp('Gefahren '+Y,fbKmFmt(tot)+' km',valid.length+' Fahrten')}${kp('Dienstlich',fbKmFmt(sum('dienst'))+' km',pct(sum('dienst'))+' %')}${kp('Wohnung – Arbeit',fbKmFmt(sum('arbeit'))+' km',pct(sum('arbeit'))+' %')}${kp('Privat',fbKmFmt(sum('privat'))+' km',pct(sum('privat'))+' %')}</div>
+  ${badge}${mchips}
+  <div class="card fbtable">${list.length?head+rows.join(''):`<div class="empty">Noch keine Fahrten${M?' in diesem Monat':' in '+Y}.<br><button class="btn small" style="margin-top:10px" data-act="fbNew">${ic('plus')} Erste Fahrt eintragen</button></div>`}</div>
+  <p class="small muted" style="max-width:820px;margin-top:14px">Hinweis: Life OS erfasst alle Pflichtangaben und schützt Einträge gegen nachträgliche Änderung. Ob das Finanzamt ein Fahrtenbuch anerkennt, hängt auch davon ab, dass es zeitnah und lückenlos geführt wird. Im Zweifel mit Steuerberatung abstimmen.</p>`}
+
+/* ---------- Formular: neue Fahrt / Korrektur ---------- */
+function fbFormHTML(o){const v=fbVeh(),e=o.base||{},isCorr=!!o.corr;const km1=e.km1??fbLastKm(v.id);const ty=e.type||UI.fbLastType||'dienst';
+  const evs=isCorr?[]:visEvents().filter(x=>x.location&&!x.allDay&&daysUntil(iso(evDate(x)))<=0&&daysUntil(iso(evDate(x)))>=-3).sort((a,b)=>evDate(b)-evDate(a)).slice(0,6);
+  const fld=(id,l,inp,cls='')=>`<div class="field ${cls}"><label for="fb-${id}">${l}</label>${inp}</div>`;
+  const inp=(id,val='',ph='',ty='text',extra='')=>`<input id="fb-${id}" type="${ty}" value="${esc(val??'')}" placeholder="${esc(ph)}" ${extra}>`;
+  return `<h2>${isCorr?'Fahrt Nr. '+o.nr+' korrigieren':o.gap?'Fahrt nachtragen':'Neue Fahrt'}</h2>
+  ${isCorr?`<p class="small muted" style="margin-top:-8px">Der ursprüngliche Eintrag bleibt erhalten. Die Korrektur wird mit Begründung und Zeitpunkt protokolliert und im Ausdruck ausgewiesen.</p>`:''}
+  ${evs.length?`<div class="field"><label>Aus Termin übernehmen</label><div class="chips" style="margin:0">${evs.map(x=>`<button type="button" class="chip" data-act="fbFromEv" data-id="${x.id}">${esc(x.title)} · ${relDay(iso(evDate(x)))}</button>`).join('')}</div></div>`:''}
+  <form id="fbForm" autocomplete="off">
+  <div class="field"><label>Art der Fahrt</label><div class="seg fbseg">${Object.entries(FB_TYPES).map(([k,[l]])=>`<button type="button" class="${k===ty?'on':''}" data-act="fbType" data-t="${k}">${l}</button>`).join('')}</div><input type="hidden" id="fb-type" value="${ty}"></div>
+  <div class="frow">${fld('date','Datum',inp('date',e.date||today(),'','date','required'))}<div class="frow">${fld('t1','Abfahrt',inp('t1',e.t1||'','','time'))}${fld('t2','Ankunft',inp('t2',e.t2||'','','time'))}</div></div>
+  <div class="frow">${fld('km1','Kilometerstand Beginn',inp('km1',km1,'','text','inputmode="numeric" required'))}${fld('km2','Kilometerstand Ende',inp('km2',e.km2??'','','text','inputmode="numeric" required'))}</div>
+  <div class="fbcalc"><span id="fb-diff" class="small muted"></span><span style="flex:1"></span>${CLOUD?`<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fb-rt">Hin & zurück</label><button type="button" class="btn ghost small" data-act="fbCalc">${ic('map')} km mit HeiGIT berechnen</button>`:''}</div>
+  <div class="fbdienst">
+   <div class="frow">${fld('from','Start',inp('from',e.from||'','leer = Zuhause','text','data-addr'))}${fld('to','Ziel (Adresse) *',inp('to',e.to||'','Straße Nr., Ort','text','data-addr'))}</div>
+   ${fld('route','Reiseroute / Umweg (nur bei Abweichung vom direkten Weg)',inp('route',e.route||'','z. B. über Bamberg wegen Sperrung'))}
+   <div class="frow">${fld('purpose','Reisezweck *',inp('purpose',e.purpose||'','z. B. Kundentermin, Baustelle'))}${fld('partner','Aufgesuchter Geschäftspartner *',inp('partner',e.partner||'','Firma / Name'))}</div>
+  </div>
+  <div class="fbarbeit">${fld('wto','Erste Tätigkeitsstätte',inp('wto',e.to||fbCfg().work||'','Adresse deiner Arbeitsstätte','text','data-addr'))}</div>
+  ${fld('note','Notiz (optional)',inp('note',e.note||'',''))}
+  ${isCorr?fld('reason','Grund der Korrektur *',inp('reason','','z. B. Tippfehler im Kilometerstand','text','required')):''}
+  <p class="small muted" id="fb-warn"></p>
+  <div class="mfoot"><button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn" type="submit">${ic('check')} ${isCorr?'Korrektur speichern':'Fahrt speichern'}</button></div>
+  <p class="small muted" style="margin:8px 0 0">Nach dem Speichern ist der Eintrag unveränderbar. Änderungen nur über „Korrigieren“ – mit Begründung, für das Finanzamt sichtbar.</p></form>`}
+function fbFormSync(){const f=$('#fbForm');if(!f)return;const ty=$('#fb-type').value;f.classList.toggle('t-dienst',ty==='dienst');f.classList.toggle('t-arbeit',ty==='arbeit');f.classList.toggle('t-privat',ty==='privat');
+  const a=parseInt(String($('#fb-km1').value).replace(/\D/g,'')),b=parseInt(String($('#fb-km2').value).replace(/\D/g,''));$('#fb-diff').textContent=isFinite(a)&&isFinite(b)?(b>a?`= ${fbKmFmt(b-a)} km`:'Ende muss größer als Beginn sein'):'';
+  const d=$('#fb-date').value,w=[];if(d&&daysUntil(d)>0)w.push('Datum liegt in der Zukunft.');if(d&&daysUntil(d)<-7)w.push('Mehr als 7 Tage her – wird als „nachgetragen“ gekennzeichnet.');
+  const last=fbLastKm(fbVeh().id);if(!UI.fbForm.corr&&isFinite(a)&&a!==last)w.push(a>last?`Lücke: letzter Stand ${fbKmFmt(last)} km – die ${fbKmFmt(a-last)} km dazwischen bitte ebenfalls eintragen.`:`Beginn liegt unter dem letzten Stand (${fbKmFmt(last)} km).`);
+  $('#fb-warn').textContent=w.join(' ');$('#fb-warn').style.color=w.length?'var(--warn)':''}
+function fbOpenForm(o){UI.fbForm=o;openModal(fbFormHTML(o),{noFocus:true});fbFormSync()}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#fbForm'))fbFormSync()});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.chg;if(k==='fbYear'){UI.fbYear=e.target.value;UI.fbMonth='';renderPage()}if(k==='fbVid'){fbCfg().vid=e.target.value;save();renderPage()}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='fbForm')return;e.preventDefault();const o=UI.fbForm,v=fbVeh(),g=id=>{const el=$('#fb-'+id);return el?String(el.value).trim():''};
+  const ty=g('type'),km1=parseInt(g('km1').replace(/\D/g,'')),km2=parseInt(g('km2').replace(/\D/g,'')),err=[];
+  if(!g('date'))err.push('Datum fehlt');if(!isFinite(km1)||!isFinite(km2)||km2<=km1)err.push('Kilometerstände prüfen (Ende > Beginn)');
+  if(ty==='dienst'){if(!g('to'))err.push('Ziel fehlt');if(!g('purpose'))err.push('Reisezweck fehlt');if(!g('partner'))err.push('Geschäftspartner fehlt')}
+  if(o.corr&&!g('reason'))err.push('Grund der Korrektur fehlt');
+  if(err.length){$('#fb-warn').textContent='Bitte ergänzen: '+err.join(' · ');$('#fb-warn').style.color='var(--bad)';return}
+  const rec={vid:v.id,date:g('date'),t1:g('t1')||null,t2:g('t2')||null,km1,km2,type:ty,from:ty==='dienst'?(g('from')||null):null,to:ty==='dienst'?g('to'):ty==='arbeit'?(g('wto')||'Erste Tätigkeitsstätte'):null,route:ty==='dienst'?(g('route')||null):null,purpose:ty==='dienst'?g('purpose'):ty==='arbeit'?'Fahrt Wohnung – erste Tätigkeitsstätte':null,partner:ty==='dienst'?g('partner'):null,note:g('note')||null};
+  if(ty==='arbeit'&&g('wto'))fbCfg().work=g('wto');UI.fbLastType=ty;
+  if(o.corr){rec.corr=o.corr;rec.reason=g('reason')}
+  const btn=e.target.querySelector('[type=submit]');btn.disabled=true;
+  const n=await fbAppend(rec);closeModal();render();renderPage();toast(o.corr?`Korrektur zu Nr. ${o.nr} protokolliert`:`Fahrt Nr. ${n.nr} gespeichert · ${fbKmFmt(km2-km1)} km`)});
+
+/* ---------- Detail, Korrektur, Storno, Fahrzeug ---------- */
+function fbDetailHTML(t){const r=(a,b)=>b!=null&&b!==''?`<div class="row"><div class="main muted">${a}</div><b style="text-align:right;max-width:65%">${b}</b></div>`:'';const [tl]=FB_TYPES[t.type]||['?'];
+  const hist=[t.orig,...t.corrections].map((x,i)=>`<div class="fbhist"><b>${i?'Korrektur '+i:'Ursprünglich'}</b> · erfasst ${new Date(x.createdAt).toLocaleString('de-DE')}${x.recordedAt?` · Server ${new Date(x.recordedAt).toLocaleString('de-DE')}`:''}${x.reason?`<br>Grund: ${esc(x.reason)}`:''}<br><span class="muted">${fbDate(x.date)} · ${fbKmFmt(x.km1)}–${fbKmFmt(x.km2)} km · ${(FB_TYPES[x.type]||[''])[0]}${x.to?' · '+esc(x.to):''}${x.purpose?' · '+esc(x.purpose):''}${x.partner?' · '+esc(x.partner):''}</span><br><span class="mono muted">${String(x.hash||'').slice(0,16)}…</span></div>`).join('');
+  return `<h2>Fahrt Nr. ${t.nr}${t.stornoEntry?' <span style="color:var(--bad);font-size:15px">storniert</span>':''}</h2>
+  ${r('Datum',fbDate(t.date)+(t.t1?` · ${t.t1}${t.t2?'–'+t.t2:''} Uhr`:''))}${r('Kilometerstand',`${fbKmFmt(t.km1)} → ${fbKmFmt(t.km2)} (${fbKmFmt(t.km2-t.km1)} km)`)}${r('Art',tl)}${r('Start',esc(t.from||''))}${r('Ziel',esc(t.to||''))}${r('Reiseroute',esc(t.route||''))}${r('Reisezweck',esc(t.purpose||''))}${r('Geschäftspartner',esc(t.partner||''))}${r('Notiz',esc(t.note||''))}
+  ${t.stornoEntry?`<p class="small" style="color:var(--bad)">Storniert am ${new Date(t.stornoEntry.createdAt).toLocaleString('de-DE')} – Grund: ${esc(t.stornoEntry.reason||'')}</p>`:''}
+  <div class="grp">Verlauf (unveränderbar)</div>${hist}
+  <div class="mfoot">${t.stornoEntry?'':`<button class="btn ghost" data-act="fbStorno" data-id="${t.id}" style="color:var(--bad)">Stornieren</button><button class="btn" data-act="fbCorr" data-id="${t.id}">Korrigieren</button>`}<button class="btn ghost" data-act="close">Schließen</button></div>`}
+Object.assign(A,{
+ pageClose(){closePage();setActiveSide('')},
+ fbNew(){fbOpenForm({})},
+ fbGap(d){fbOpenForm({gap:true,base:{km1:+d.a,km2:+d.b,date:d.d,type:'privat'}})},
+ fbType(d){$('#fb-type').value=d.t;document.querySelectorAll('.fbseg button').forEach(b=>b.classList.toggle('on',b.dataset.t===d.t));fbFormSync()},
+ fbFromEv(d){const x=S.events.find(y=>y.id===d.id);if(!x)return;const s=evDate(x),dep=departAt(x),set=(k,val)=>{const el=$('#fb-'+k);if(el)el.value=val};
+  A.fbType({t:'dienst'});set('date',iso(s));set('t1',hm(dep));set('t2',hm(s));set('to',x.location);set('purpose',x.title);if(x.via)set('route','über '+x.via);
+  document.querySelectorAll('[data-act=fbFromEv]').forEach(b=>b.classList.toggle('on',b.dataset.id===d.id));fbFormSync();const p=$('#fb-partner');p&&!matchMedia('(pointer:coarse)').matches&&p.focus()},
+ async fbCalc(){const ty=$('#fb-type').value,to=ty==='arbeit'?$('#fb-wto').value.trim():$('#fb-to').value.trim();if(!to){toast('Erst das Ziel eintragen');return}
+  const via=ty==='dienst'?$('#fb-route').value.replace(/^über\s+/i,'').trim():'';const from=ty==='dienst'?$('#fb-from').value.trim():'';
+  $('#fb-diff').textContent='HeiGIT rechnet …';
+  try{const r=await callFn('route-time',{action:'compute',from:from||undefined,via:via&&!/sperrung|umleitung|wegen/i.test(via)?via:undefined,to});const k=Math.round(r.km*($('#fb-rt').checked?2:1));const a=parseInt($('#fb-km1').value.replace(/\D/g,''))||0;$('#fb-km2').value=a+k;fbFormSync();$('#fb-diff').textContent+=` · laut Route ${fbKmFmt(k)} km – bitte mit Tacho abgleichen`}catch(e){$('#fb-diff').textContent='Berechnung fehlgeschlagen: '+e.message}},
+ fbDetail(d){const v=fbVeh(),t=fbTrips().find(x=>x.id===d.id);if(t)openModal(fbDetailHTML(t),{noFocus:true})},
+ fbCorr(d){const t=fbTrips().find(x=>x.id===d.id);if(!t)return;const base={...t};fbOpenForm({corr:t.id,nr:t.nr,base})},
+ fbStorno(d){const t=fbTrips().find(x=>x.id===d.id);if(!t)return;UI.fbStornoId=t.id;
+  openModal(`<h2>Fahrt Nr. ${t.nr} stornieren</h2><p class="small muted">Die Fahrt bleibt im Fahrtenbuch sichtbar und wird als storniert gekennzeichnet. Das lässt sich nicht rückgängig machen.</p><div class="field"><label for="fb-sreason">Grund *</label><input id="fb-sreason" placeholder="z. B. doppelt erfasst"></div><div class="mfoot"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn" data-act="fbStornoDo" style="background:var(--bad);color:#fff">Stornieren</button></div>`)},
+ async fbStornoDo(){const r=$('#fb-sreason').value.trim();if(!r){$('#fb-sreason').focus();$('#fb-sreason').style.borderColor='var(--bad)';return}const t=fbTrips().find(x=>x.id===UI.fbStornoId);
+  await fbAppend({vid:t.vid,date:t.date,km1:t.km1,km2:t.km2,type:t.type,storno:t.id,reason:r});closeModal();render();renderPage();toast(`Nr. ${t.nr} storniert`)},
+ fbMonth(d){UI.fbMonth=d.m;renderPage()},
+ fbVehicle(){const c=fbCfg(),v=fbVeh();const used=v&&fbTrips(v.id).length;
+  openModal(`<h2>${v?'Fahrzeug':'Fahrzeug anlegen'}</h2><form id="fbVehForm"><div class="frow"><div class="field"><label for="fv-plate">Kennzeichen *</label><input id="fv-plate" value="${esc(v?v.plate:'')}" placeholder="KC-AB 123" required></div><div class="field"><label for="fv-name">Fahrzeug</label><input id="fv-name" value="${esc(v?v.name||'':'')}" placeholder="z. B. VW Golf"></div></div>
+   <div class="frow"><div class="field"><label for="fv-km">Kilometerstand bei Beginn *</label><input id="fv-km" inputmode="numeric" value="${v?v.startKm:''}" ${used?'disabled':''} required></div><div class="field"><label for="fv-since">Fahrtenbuch geführt ab *</label><input id="fv-since" type="date" value="${v?v.since:today()}" ${used?'disabled':''} required></div></div>
+   <div class="field"><label for="fv-holder">Halter / Firma (für den Ausdruck)</label><input id="fv-holder" value="${esc(v?v.holder||'':'')}" placeholder="z. B. Muster GmbH"></div>
+   <div class="field"><label for="fv-driver">Fahrer/in</label><input id="fv-driver" value="${esc(v?v.driver||S.settings.name||'':S.settings.name||'')}"></div>
+   <div class="field"><label for="fv-work">Erste Tätigkeitsstätte (für „Wohnung – Arbeit“)</label><input id="fv-work" data-addr value="${esc(c.work||'')}" placeholder="Adresse"></div>
+   ${used?'<p class="small muted">Anfangs-Kilometerstand und Beginn sind gesperrt, weil schon Fahrten eingetragen sind.</p>':''}
+   <div class="mfoot">${v?'<button type="button" class="btn ghost" data-act="fbVehNew">Weiteres Fahrzeug</button>':''}<button type="button" class="btn ghost" data-act="close">Abbrechen</button><button class="btn" type="submit">Speichern</button></div></form>`)},
+ fbVehNew(){fbCfg().vid='__new';A.fbVehicle()}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='fbVehForm')return;e.preventDefault();const c=fbCfg();let v=c.vehicles.find(x=>x.id===c.vid);
+  if(!v){v={id:uid()};c.vehicles.push(v);c.vid=v.id}
+  const g=id=>$('#fv-'+id).value.trim();Object.assign(v,{plate:g('plate').toUpperCase(),name:g('name'),holder:g('holder'),driver:g('driver')});if(!$('#fv-km').disabled){v.startKm=parseInt(g('km').replace(/\D/g,''))||0;v.since=g('since')||today()}c.work=g('work');
+  closeModal();save();render();renderPage();toast('Fahrzeug gespeichert')});
+
+/* ---------- Export ---------- */
+function fbRange(){const v=fbVeh(),all=fbTrips(v.id);const yrs=[...new Set(all.map(t=>t.date.slice(0,4)))].sort().reverse();const Y=UI.fbYear||yrs[0]||String(new Date().getFullYear()),M=UI.fbMonth||'';
+  return {v,Y,M,list:all.filter(t=>t.date.startsWith(Y)&&(!M||t.date.slice(5,7)===M)),label:M?new Date(+Y,+M-1,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'}):'Jahr '+Y}}
+A.fbCsv=function(){const {v,list,label}=fbRange();const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;
+  const L=[['Nr','Datum','Abfahrt','Ankunft','km Beginn','km Ende','km','Art','Start','Ziel','Reiseroute','Reisezweck','Geschäftspartner','Notiz','Storniert','Korrekturen','Erfasst','Prüfsumme'].join(';'),...list.map(t=>[t.nr,fbDate(t.date),t.t1||'',t.t2||'',t.km1,t.km2,t.km2-t.km1,(FB_TYPES[t.type]||[''])[0],t.from||'',t.to||'',t.route||'',t.purpose||'',t.partner||'',t.note||'',t.stornoEntry?'ja: '+(t.stornoEntry.reason||''):'',t.corrections.map(c=>c.reason).join(' | '),new Date(t.orig.createdAt).toLocaleString('de-DE'),t.hash].map(q).join(';'))].join('\r\n');
+  const file=new File(['\ufeff'+L],`Fahrtenbuch ${v.plate} ${label}.csv`,{type:'text/csv'});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}};
+A.fbPdf=async function(){const {v,Y,M,list,label}=fbRange();if(!list.length){toast('Keine Fahrten im gewählten Zeitraum');return}toast('PDF wird erstellt …');
+  try{await loadJsPDF()}catch(e){toast(e.message);return}await fbVerify();
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,Mg=12,ink=[17,17,19],mut=[120,120,128],ln=[220,220,226];let y=0,page=1;
+  const T=s=>clean(s);
+  const cols=[['Nr.',10],['Datum',20],['Zeit',19],['km Beginn',20],['km Ende',20],['km',13],['Art',24],['Ziel / Reiseroute',62],['Reisezweck',46],['Geschäftspartner',39]];
+  const header=()=>{doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(...ink);doc.text(T(`Fahrtenbuch ${v.plate}${v.name?' · '+v.name:''}`),Mg,16);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...mut);
+    doc.text(T(`${label} · ${v.holder?'Halter: '+v.holder+' · ':''}${v.driver?'Fahrer/in: '+v.driver+' · ':''}geführt ab ${fbDate(v.since)} (Anfangsstand ${fbKmFmt(v.startKm)} km)`),Mg,22);
+    y=30;doc.setFillColor(242,242,245);doc.rect(Mg,y-4.5,W-2*Mg,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...ink);let x=Mg+1.5;for(const [h,w] of cols){doc.text(T(h),x,y);x+=w}y+=6;doc.setFont('helvetica','normal')};
+  const foot=()=>{doc.setFontSize(7.5);doc.setTextColor(...mut);doc.text(T(`Erstellt mit Life OS am ${new Date().toLocaleString('de-DE')} · Einträge unveränderbar gespeichert, Korrekturen protokolliert · Prüfkette ${FB_CHAIN.ok?'intakt':'UNTERBROCHEN'}`),Mg,H-7);doc.text(`Seite ${page}`,W-Mg,H-7,{align:'right'})};
+  header();
+  for(const t of list){const [tl]=FB_TYPES[t.type]||['?'];const zr=t.type==='privat'?'Privatfahrt':[t.to,t.route?'über '+t.route:''].filter(Boolean).join(' · ');
+    const cells=[String(t.nr),fbDate(t.date),(t.t1||'')+(t.t2?'-'+t.t2:''),fbKmFmt(t.km1),fbKmFmt(t.km2),fbKmFmt(t.km2-t.km1),tl,zr,t.purpose||'',t.partner||''];
+    doc.setFontSize(8);const wrapped=cells.map((c,i)=>doc.splitTextToSize(T(c),cols[i][1]-2.5));let flags=[];if(t.corrections.length)flags.push(`korrigiert (${t.corrections.length}x, siehe Protokoll)`);if(t.stornoEntry)flags.push('STORNIERT: '+t.stornoEntry.reason);if(t.late)flags.push('nachgetragen am '+fbDate(iso(new Date(t.orig.createdAt))));if(t.note)flags.push('Notiz: '+t.note);
+    const fl=flags.length?doc.splitTextToSize(T(flags.join(' · ')),W-2*Mg-12):[];const h=Math.max(...wrapped.map(w=>w.length))*3.6+fl.length*3.4+2.4;
+    if(y+h>H-14){foot();doc.addPage();page++;header()}
+    doc.setTextColor(...(t.stornoEntry?mut:ink));let x=Mg+1.5;wrapped.forEach((w,i)=>{doc.text(w,x,y);x+=cols[i][1]});
+    if(t.stornoEntry){doc.setDrawColor(...mut);doc.line(Mg,y-1.2,W-Mg,y-1.2)}
+    if(fl.length){doc.setTextColor(200,80,30);doc.setFontSize(7.5);doc.text(fl,Mg+11.5,y+Math.max(...wrapped.map(w=>w.length))*3.6);}
+    y+=h;doc.setDrawColor(...ln);doc.line(Mg,y-3.2,W-Mg,y-3.2)}
+  // Zusammenfassung
+  const valid=list.filter(t=>!t.stornoEntry),km=t=>t.km2-t.km1,tot=valid.reduce((a,t)=>a+km(t),0),s=ty=>valid.filter(t=>t.type===ty).reduce((a,t)=>a+km(t),0),p=x=>tot?(Math.round(x/tot*1000)/10).toLocaleString('de-DE')+' %':'0 %';
+  if(y+40>H-14){foot();doc.addPage();page++;y=20}
+  y+=4;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...ink);doc.text('Zusammenfassung',Mg,y);y+=6;doc.setFont('helvetica','normal');doc.setFontSize(9);
+  [[`Gefahrene Kilometer gesamt`,fbKmFmt(tot)+' km',`${valid.length} Fahrten`],['Dienstlich / betrieblich',fbKmFmt(s('dienst'))+' km',p(s('dienst'))],['Wohnung - erste Tätigkeitsstätte',fbKmFmt(s('arbeit'))+' km',p(s('arbeit'))],['Privat',fbKmFmt(s('privat'))+' km',p(s('privat'))],['Kilometerstand am Ende des Zeitraums',fbKmFmt(valid.length?Math.max(...valid.map(t=>t.km2)):v.startKm)+' km','']].forEach(([a,b,c])=>{doc.text(T(a),Mg,y);doc.text(T(b),Mg+110,y,{align:'right'});doc.setTextColor(...mut);doc.text(T(c),Mg+116,y);doc.setTextColor(...ink);y+=5});
+  // Änderungsprotokoll
+  const ch=list.filter(t=>t.corrections.length||t.stornoEntry);
+  if(ch.length){y+=4;if(y+20>H-14){foot();doc.addPage();page++;y=20}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Änderungsprotokoll',Mg,y);y+=6;doc.setFont('helvetica','normal');doc.setFontSize(8);
+    for(const t of ch){const ent=[[t.orig,'Ursprünglich erfasst'],...t.corrections.map((c,i)=>[c,'Korrektur '+(i+1)]),...(t.stornoEntry?[[t.stornoEntry,'Storno']]:[])];
+      for(const [x,l] of ent){const line=T(`Nr. ${t.nr} · ${l} am ${new Date(x.createdAt).toLocaleString('de-DE')}${x.recordedAt?' (Server '+new Date(x.recordedAt).toLocaleString('de-DE')+')':''}: ${fbDate(x.date)}, ${fbKmFmt(x.km1)}-${fbKmFmt(x.km2)} km, ${(FB_TYPES[x.type]||[''])[0]}${x.to?', '+x.to:''}${x.purpose?', '+x.purpose:''}${x.partner?', '+x.partner:''}${x.reason?' · Grund: '+x.reason:''}`);
+        const w=doc.splitTextToSize(line,W-2*Mg);if(y+w.length*3.6>H-14){foot();doc.addPage();page++;y=20}doc.text(w,Mg,y);y+=w.length*3.6+1}}}
+  y+=4;if(y+12>H-14){foot();doc.addPage();page++;y=20}doc.setFontSize(7.5);doc.setTextColor(...mut);
+  doc.text(doc.splitTextToSize(T(`Prüfsumme (SHA-256-Kette über alle ${FB_CHAIN.n} Einträge): ${FB_CHAIN.last} · Jeder Eintrag enthält die Prüfsumme seines Vorgängers; eine nachträgliche Änderung würde die Kette sichtbar unterbrechen.`),W-2*Mg),Mg,y);
+  foot();
+  const blob=doc.output('blob'),name=`Fahrtenbuch ${v.plate} ${label}.pdf`,file=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}toast('PDF erstellt')};
+
+/* ---------- Beispieldaten nur für die Vorschau ---------- */
+async function fbDemo(){const c=fbCfg();const v={id:uid(),plate:'KC-LO 2026',name:'VW Golf',startKm:48210,since:iso(addDays(new Date(),-40)),holder:'',driver:S.settings.name||''};c.vehicles.push(v);c.vid=v.id;c.work='Industriestraße 5, 96317 Kronach';
+  const P=[[-30,'08:05','08:25','arbeit',14],[-29,'09:10','10:05','dienst',61,'Coburg, Mohrenstraße 12','Wartung Anlage','Brose GmbH'],[-27,'17:30','18:10','privat',38],[-20,'07:50','09:00','dienst',96,'Bamberg, Lange Straße 3','Angebotsbesprechung','Müller Bau KG'],[-12,'08:00','08:20','arbeit',14],[-5,'13:00','14:10','dienst',72,'Lichtenfels, Bahnhofstraße 1','Abnahme Baustelle','Stadtwerke Lichtenfels'],[-2,'10:00','10:40','privat',23]];
+  let km=v.startKm;for(const [d,t1,t2,ty,k,to,pu,pa] of P){const o=await fbAppend({vid:v.id,date:iso(addDays(new Date(),d)),t1,t2,km1:km,km2:km+k,type:ty,from:null,to:ty==='dienst'?to:ty==='arbeit'?c.work:null,route:null,purpose:ty==='dienst'?pu:ty==='arbeit'?'Fahrt Wohnung – erste Tätigkeitsstätte':null,partner:ty==='dienst'?pa:null,note:null});o.createdAt=new Date(addDays(new Date(),d).setHours(+t2.slice(0,2),30)).toISOString();km+=k}
+  // Hashes nach dem Rückdatieren der Demo neu bilden
+  let prev='GENESIS';for(const e of fbRaw()){e.prev=prev;e.hash=await fbHash(e);prev=e.hash}
+  const t=fbRaw()[3];await fbAppend({...t,id:undefined,nr:undefined,prev:undefined,hash:undefined,createdAt:undefined,partner:'Müller Bau GmbH & Co. KG',corr:t.id,reason:'Firmenname vollständig'});save()}
+
 /* ---------- Morgen-Übersicht (öffnet sich einmal pro Tag automatisch) ---------- */
 function morningHTML(){
   const D=reportData(),n=D.n,s=S.settings,mp=s.morningPopup||{};
@@ -1446,7 +1678,7 @@ async function geocode(city){try{const r=await fetch(`https://geocoding-api.open
 /* ---------- Boot ---------- */
 renderStatic();applyTheme();render();introHeader();loadWeather();
 if(CLOUD)startCloud();
-$('.foot').textContent=CLOUD?'Life OS · v1.2 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.2 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
+$('.foot').textContent=CLOUD?'Life OS · v1.3 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.3 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
 if(location.hash==='#morgen'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(!(CLOUD&&!USER))showMorning();else UI.morningAfterLogin=true},700)}
 else if(/^#w-/.test(location.hash)){const w=location.hash.slice(3);setTimeout(()=>flash(w),400);history.replaceState(null,'',location.pathname+location.search)}
 renderNight();
