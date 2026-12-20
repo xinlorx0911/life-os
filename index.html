@@ -406,7 +406,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]||''}</svg>`;
 const CFG=(window.LIFEOS_CONFIG&&window.LIFEOS_CONFIG.supabaseUrl&&!/DEIN-PROJEKT/.test(window.LIFEOS_CONFIG.supabaseUrl)&&!/HIER-DEN/.test(window.LIFEOS_CONFIG.supabaseAnonKey))?window.LIFEOS_CONFIG:null;
 const CLOUD=!!CFG;
 const KEY=CLOUD?'lifeos.cloud.v1':'lifeos.v1';
-const META={mobil:['s4',0],budget:['s4',0],ausgaben:['s4',1],aufgaben:['s8',0],kalender:['s4',0],rechnungen:['s4',0],abos:['s4',0],routinen:['s4',1],kochen:['s8',0],einkauf:['s4',0],notizen:['s4',0],muell:['s4',0],versicherungen:['s4',0]};
+const META={mobil:['s4',0],budget:['s4',0],ausgaben:['s4',1],aufgaben:['s8',0],kalender:['s4',0],rechnungen:['s4',0],abos:['s4',0],routinen:['s4',1],kochen:['s8',0],einkauf:['s4',0],notizen:['s4',0],muell:['s4',0],versicherungen:['s4',0],fristen:['s4',0]};
 const ORDER=Object.keys(META);
 let S=null; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 function seed(){
@@ -476,6 +476,13 @@ function seed(){
       {id:uid(),name:'20 Min lesen',group:'Abend',days:[d(-1),d(-3),d(-5),d(-6)]}
     ],
     water:{date:d(0),count:3,goal:8},
+    deadlines:[
+      {id:uid(),title:'TÜV / HU Golf',cat:'Auto',date:d(19),repeat:24,remind:[60,14,1],done:false,note:'KR-AB 123'},
+      {id:uid(),title:'Winterreifen-Check',cat:'Auto',date:d(-2),repeat:12,remind:[14,3],done:false},
+      {id:uid(),title:'Personalausweis läuft ab',cat:'Dokumente',date:d(160),repeat:0,remind:[120,60,14],done:false},
+      {id:uid(),title:'Garantie Waschmaschine',cat:'Garantie',date:d(45),repeat:0,remind:[30,7],done:false},
+      {id:uid(),title:'Rauchmelder testen',cat:'Haus',date:d(6),repeat:12,remind:[7,1],done:false}
+    ],
     insurances:[
       {id:uid(),type:'Haftpflicht',name:'',insurer:'Muster Versicherung AG',number:'HP-123456',premium:64.9,interval:'jährlich',end:'2027-03-01',notice:3,deductible:150,coverage:'10 Mio. €',phone:'0800 123456'},
       {id:uid(),type:'Kfz',name:'VW Golf',insurer:'Beispiel Direkt',number:'KFZ-778899',premium:48.5,interval:'monatlich',end:'2027-01-01',notice:1,deductible:300,coverage:'100 Mio. €'},
@@ -495,9 +502,9 @@ function seed(){
   };
 }
 
-function emptyState(){const s=seed();for(const k of ['events','tasks','tx','subs','bills','shopping','notes','health','insurances'])s[k]=[];s.routines.forEach(r=>r.days=[]);s.water.count=0;return s}
+function emptyState(){const s=seed();for(const k of ['events','tasks','tx','subs','bills','shopping','notes','health','insurances','deadlines'])s[k]=[];s.routines.forEach(r=>r.days=[]);s.water.count=0;return s}
 if(!S||!S.widgets) S=CLOUD?emptyState():seed();
-function migrate(){['events','tasks','tx','subs','bills','shopping','routines','recipes','notes','health','insurances'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});if(!S.settings.night)S.settings.night={on:true,from:'22:00',to:'06:30'};if(S.settings&&S.settings.city==='Berlin'&&+S.settings.lat===52.52&&!S.settings.cityChosen)Object.assign(S.settings,{city:'Kronach',lat:50.2412,lon:11.3280,cityChosen:true});const o=S.widgets.order;if(o.includes('finanzen')||!o.includes('budget')){S.widgets.order=[...ORDER];S.widgets.hidden=S.widgets.hidden.filter(k=>META[k])}
+function migrate(){['events','tasks','tx','subs','bills','shopping','routines','recipes','notes','health','insurances','deadlines'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});if(!S.settings.night)S.settings.night={on:true,from:'22:00',to:'06:30'};if(S.settings&&S.settings.city==='Berlin'&&+S.settings.lat===52.52&&!S.settings.cityChosen)Object.assign(S.settings,{city:'Kronach',lat:50.2412,lon:11.3280,cityChosen:true});const o=S.widgets.order;if(o.includes('finanzen')||!o.includes('budget')){S.widgets.order=[...ORDER];S.widgets.hidden=S.widgets.hidden.filter(k=>META[k])}
   ORDER.forEach(k=>{if(!S.widgets.order.includes(k))S.widgets.order.push(k)});S.widgets.order=S.widgets.order.filter(k=>META[k])}
 migrate();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(CLOUD)schedulePush()}
@@ -636,7 +643,7 @@ function renderOne(k,pre){const el=$('#w-'+k);if(!el)return;const a=document.act
   if(el.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){if(a.id&&!a.value){const id=a.id;el.outerHTML=html;const n=document.getElementById(id);n&&n.focus({preventScroll:true});return}DIRTY.add(k);delete HTMLC[k];return}
   el.outerHTML=html}
 document.addEventListener('focusout',()=>setTimeout(()=>{for(const k of [...DIRTY]){const el=$('#w-'+k);if(el&&!el.contains(document.activeElement)){DIRTY.delete(k);renderOne(k)}}},50));
-const SIDE=[['home','Übersicht',null],['cal','Termine','kalender'],['check','Aufgaben','aufgaben'],['wallet','Finanzen','budget'],['receipt','Rechnungen','rechnungen'],['pot','Rezepte','kochen'],['cart','Einkauf','einkauf'],['spark','Routinen','routinen'],['shield','Versicherungen','versicherungen']];
+const SIDE=[['home','Übersicht',null],['cal','Termine','kalender'],['check','Aufgaben','aufgaben'],['wallet','Finanzen','budget'],['receipt','Rechnungen','rechnungen'],['pot','Rezepte','kochen'],['cart','Einkauf','einkauf'],['spark','Routinen','routinen'],['shield','Versicherungen','versicherungen'],['clock','Fristen','fristen']];
 function renderSide(){const dark=document.documentElement.dataset.theme==='dark',ed=document.body.classList.contains('editing');
   $('#side').innerHTML=`<div class="logo">L</div>${SIDE.map(([i,l,w],n)=>`<button class="${n===0?'on':''}" data-act="goto" data-w="${w||''}" title="${l}" aria-label="${l}">${ic(i)}</button>`).join('')}<div class="sp"></div><button data-act="conn" title="Verbindungen" aria-label="Verbindungen">${ic('link')}</button><button class="${ed?'on':''}" data-act="editMode" title="Widgets anpassen" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" title="Hell/Dunkel" aria-label="Hell oder dunkel">${ic(dark?'sun':'moon')}</button><button data-act="settings" title="Einstellungen" aria-label="Einstellungen">${ic('gear')}</button>`}
 let WX=null;
@@ -645,7 +652,7 @@ function renderHeader(){const n=new Date(),h=n.getHours();
   const ev=eventsOn(today()).length,od=S.tasks.filter(x=>!x.done&&x.due&&daysUntil(x.due)<0).length+S.bills.filter(b=>billStatus(b)==='überfällig').length;
   const out=sumOut(monthTx());
   const kp=(i,l,v,c='',w='')=>`<${w?'button':'div'} class="kp ${c}"${w?` data-act="goto" data-w="${w}"`:''}><span class="c">${ic(i)}</span><div><div class="l">${l}</div><div class="v">${v}</div></div></${w?'button':'div'}>`;
-  $('#kpis').innerHTML=kp('clock','Uhrzeit',hm(n))+kp(WX?WX.icon:'cloud',esc(S.settings.city),WX?`${WX.t}°<small> ${WX.txt}</small>`:'—<small> offline</small>')+kp('cal','Termine',`${ev}<small> heute</small>`,'','kalender')+`<button style="text-align:left" data-act="conn">${kp('repeat','Sync',SYNC.state==='demo'?'Demo':SYNC.state==='ok'?hm(SYNC.at):SYNC.state==='offline'?'offline':SYNC.state==='fehler'?'<span style="color:var(--bad)">Fehler</span>':'…')}</button>`+(()=>{const m=muellEvents().filter(e=>daysUntil(iso(evDate(e)))===1);return m.length?kp('trash','Müll morgen',esc(m.map(e=>e.title).join(', ')),'','muell'):''})()+kp('alert','Überfällig',`${od}`,'hide-s','aufgaben')+kp('coin','Ausgaben',eur0(out),'hide-s','ausgaben')+`<button class="kp date hide-s" data-act="report" title="Tagesbericht als PDF"><div class="v">${n.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</div><div class="s">Tagesbericht ↓</div></button><div class="mtools"><button data-act="conn" aria-label="Verbindungen">${ic('link')}</button><button data-act="editMode" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" aria-label="Hell oder dunkel">${ic('moon')}</button><button data-act="settings" aria-label="Einstellungen">${ic('gear')}</button></div>`}
+  $('#kpis').innerHTML=kp('clock','Uhrzeit',hm(n))+kp(WX?WX.icon:'cloud',esc(S.settings.city),WX?`${WX.t}°<small> ${WX.txt}</small>`:'—<small> offline</small>')+kp('cal','Termine',`${ev}<small> heute</small>`,'','kalender')+`<button style="text-align:left" data-act="conn">${kp('repeat','Sync',SYNC.state==='demo'?'Demo':SYNC.state==='ok'?hm(SYNC.at):SYNC.state==='offline'?'offline':SYNC.state==='fehler'?'<span style="color:var(--bad)">Fehler</span>':'…')}</button>`+(()=>{const m=muellEvents().filter(e=>daysUntil(iso(evDate(e)))===1);return m.length?kp('trash','Müll morgen',esc(m.map(e=>e.title).join(', ')),'','muell'):''})()+(()=>{const f=(typeof frItems==='function'?frItems():[]).filter(x=>x.n<=14);return f.length?kp('clock','Fristen',`${f.length}<small> ${f[0].n<0?'überfällig':f[0].n===0?'heute':'in '+f[0].n+' T.'}</small>`,'','fristen'):''})()+kp('alert','Überfällig',`${od}`,'hide-s','aufgaben')+kp('coin','Ausgaben',eur0(out),'hide-s','ausgaben')+`<button class="kp date hide-s" data-act="report" title="Tagesbericht als PDF"><div class="v">${n.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</div><div class="s">Tagesbericht ↓</div></button><div class="mtools"><button data-act="conn" aria-label="Verbindungen">${ic('link')}</button><button data-act="editMode" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" aria-label="Hell oder dunkel">${ic('moon')}</button><button data-act="settings" aria-label="Einstellungen">${ic('gear')}</button></div>`}
 const QA=[['newTask','Aufgabe','check',1],['newEvent','Termin','cal'],['newTx','Ausgabe','coin'],['newBill','Rechnung','receipt'],['newShop','Einkauf','cart'],['gotoRecipes','Rezept','pot'],['route','Route','map'],['focusNote','Notiz','note']];
 function renderStatic(){$('#quick').innerHTML=QA.map(([a,l,i,p])=>`<button class="qa ${p?'primary':''}" data-act="${a}">${ic(p?'plus':i)}${l}</button>`).join('')}
 const HTMLC={};
@@ -761,7 +768,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.ke
 document.addEventListener('change',e=>{if(e.target.id==='importIn'&&e.target.files[0]){e.target.files[0].text().then(t=>{try{const d=JSON.parse(t);if(!d.widgets)throw 0;S=d;migrate();closeModal();applyTheme();render();loadWeather();toast('Import erfolgreich')}catch(_){toast('Ungültige Datei')}})}});
 
 /* ---------- Cloud-Sync (Supabase) ---------- */
-const KIND={events:'event',tasks:'task',tx:'tx',subs:'sub',bills:'bill',shopping:'shop',routines:'routine',recipes:'recipe',notes:'note',health:'health',insurances:'ins'};
+const KIND={events:'event',tasks:'task',tx:'tx',subs:'sub',bills:'bill',shopping:'shop',routines:'routine',recipes:'recipe',notes:'note',health:'health',insurances:'ins',deadlines:'frist'};
 const COLL=Object.fromEntries(Object.entries(KIND).map(([c,k])=>[k,c]));
 const SKEY='lifeos.cloud.synced',SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.0';
 let sb=null,USER=null,SYNCED={},pushTimer=null,pullTimer=null,pushing=null;
@@ -883,7 +890,7 @@ Object.assign(A,{
   <div class="grp">Benachrichtigungen</div>
   <div class="small muted" style="margin-bottom:6px">${pushStateText()}</div>
   <div class="mfoot" style="justify-content:flex-start;margin-top:0"><button class="btn small" data-act="pushOn">Auf diesem Gerät aktivieren</button><button class="btn small ghost" data-act="pushTest">Test senden</button></div>
-  ${[['dep','15 Min vor der Abfahrt (mit Regen-Hinweis)'],['bills','Rechnungen am Vortag und Fälligkeitstag'],['subs','Abo-Abbuchung am Vortag'],['muell','Müllabfuhr am Vorabend (18 Uhr)'],['morning','Morgenübersicht (ab 7 Uhr)'],['ins','Kündigungsfristen von Versicherungen (60/30/7 Tage vorher)']].map(([k,l])=>`<label class="row" style="padding:6px 0;cursor:pointer"><input type="checkbox" class="c-push" value="${k}" ${(s.push||{})[k]===false?'':'checked'}>${l}</label>`).join('')}
+  ${[['dep','15 Min vor der Abfahrt (mit Regen-Hinweis)'],['bills','Rechnungen am Vortag und Fälligkeitstag'],['subs','Abo-Abbuchung am Vortag'],['muell','Müllabfuhr am Vorabend (18 Uhr)'],['morning','Morgenübersicht (ab 7 Uhr)'],['ins','Kündigungsfristen von Versicherungen (60/30/7 Tage vorher)'],['frist','Fristen (TÜV, Ausweis, Garantien …) – so viele Tage vorher, wie bei der Frist eingestellt']].map(([k,l])=>`<label class="row" style="padding:6px 0;cursor:pointer"><input type="checkbox" class="c-push" value="${k}" ${(s.push||{})[k]===false?'':'checked'}>${l}</label>`).join('')}
   <div class="grp">Aufgaben</div>
   <label class="row" style="padding:7px 0;cursor:pointer"><input type="checkbox" id="c-rempush" ${s.remPushNew!==false?'checked':''}>Neue Aufgaben aus Life OS auch in Apple Erinnerungen anlegen</label>${STATUS.mstodo?`<label class="row" style="padding:7px 0;cursor:pointer"><input type="checkbox" id="c-mspush" ${s.msPushNew!==false?'checked':''}>Neue Aufgaben aus Life OS auch in Microsoft To Do anlegen</label>`:''}
   <div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button><button class="btn" data-act="saveConn">Speichern</button></div>`)},
@@ -1174,6 +1181,57 @@ async function uploadDoc(obj,file,prefix){if(!sb||!USER){toast('Dokumente gehen 
   const {error}=await sb.storage.from('belege').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:true});if(error){toast('Upload fehlgeschlagen: '+error.message);return}
   obj.file=path;obj.fileName=file.name||'Dokument';render();toast('Dokument gespeichert')}
 document.addEventListener('change',e=>{if(e.target.id==='attachIn'&&e.target.files[0]&&String(UI.attachFor||'').startsWith('ins:')){const i=(S.insurances||[]).find(x=>x.id===UI.attachFor.slice(4));if(i)uploadDoc(i,e.target.files[0],'ins').then(()=>A.insDetail({id:i.id}))}});
+/* ---------- Fristen-Zentrale ---------- */
+const FR_CATS={Auto:'car',Dokumente:'note',Garantie:'receipt',Haus:'home',Gesundheit:'heart',Finanzen:'coin',Verträge:'shield',Sonstiges:'clock'};
+// Vorlagen: Titel, Kategorie, Wiederholung in Monaten (0 = einmalig), Vorlauf-Erinnerungen in Tagen, Vorschlag fürs Datum
+const FR_TPL=[
+ ['TÜV / HU','Auto',24,[60,14,1]],['Inspektion','Auto',12,[30,7]],['Winterreifen drauf','Auto',12,[14,3],'10-15'],['Sommerreifen drauf','Auto',12,[14,3],'04-01'],
+ ['Personalausweis läuft ab','Dokumente',0,[120,60,14]],['Reisepass läuft ab','Dokumente',0,[180,90,30]],['Führerschein umtauschen','Dokumente',0,[180,60]],
+ ['Garantie endet','Garantie',0,[30,7]],
+ ['Heizungswartung','Haus',12,[30,7]],['Rauchmelder testen','Haus',12,[7,1]],['Schornsteinfeger','Haus',12,[7,1]],['Filter wechseln','Haus',6,[7]],
+ ['Zahnarzt-Kontrolle (Bonusheft)','Gesundheit',6,[14,3]],
+ ['Steuererklärung abgeben','Finanzen',12,[60,30,7],'07-31'],['Freistellungsauftrag prüfen','Finanzen',12,[14],'12-01'],
+ ['Kündigungsfrist','Verträge',0,[30,14,3]]];
+const frAll=()=>(S.deadlines||[]).filter(f=>!f.done);
+function frStatus(n){return n<0?['Überfällig','d-bad']:n===0?['Heute','d-bad']:n<=7?['in '+n+' Tag'+(n===1?'':'en'),'d-bad']:n<=30?['in '+n+' Tagen','d-warn']:['in '+(n>=120?Math.round(n/30)+' Monaten':n+' Tagen'),'']}
+function frAddMonths(day,m){const d=dOf(day),dd=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);d.setDate(Math.min(dd,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)}
+// Zentrale: eigene Fristen + Kündigungsfristen der Versicherungen (≤ 90 Tage)
+function frItems(){const own=frAll().map(f=>({...f,n:daysUntil(f.date),act:'frDetail'}));
+  const ins=(S.insurances||[]).filter(i=>!i.cancelled).map(i=>[i,insDeadline(i)]).filter(([,d])=>d&&daysUntil(d)<=90).map(([i,d])=>({id:i.id,title:'Kündigungsfrist '+i.type+(i.name?' · '+i.name:''),cat:'Verträge',date:d,n:daysUntil(d),act:'insDetail',virt:true,sub:i.insurer}));
+  return [...own,...ins].sort((a,b)=>a.date<b.date?-1:1)}
+W.fristen={name:'Fristen',render(k){
+  const cats=['alle',...Object.keys(FR_CATS)].filter(c=>c==='alle'||frItems().some(x=>x.cat===c)),f=UI.frCat&&cats.includes(UI.frCat)?UI.frCat:'alle';
+  const L=frItems().filter(x=>f==='alle'||x.cat===f),soon=frItems().filter(x=>x.n<=30).length;
+  const rows=L.map(x=>{const [st,dc]=frStatus(x.n);return `<div class="row"><span class="ico" style="width:32px;height:32px;background:var(--card2);color:var(--ink)">${ic(FR_CATS[x.cat]||'clock')}</span><div class="main" data-act="${x.act}" data-id="${x.id}" style="cursor:pointer"><div class="tt">${esc(x.title)}</div><div class="sub"><span class="dot ${dc}"></span>${st} · ${dOf(x.date).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}${x.repeat?' · alle '+(x.repeat%12?x.repeat+' Mon.':x.repeat/12===1?'12 Mon.':x.repeat/12+' Jahre'):''}${x.sub?' · '+esc(x.sub):''}</div></div>${x.virt?`<span class="muted">${ic('right')}</span>`:`${x.file?`<span class="muted">${ic('clip')}</span>`:''}<button class="rb" data-act="frDone" data-id="${x.id}" title="${x.repeat?'Erledigt – nächsten Termin setzen':'Erledigt'}">${ic('check')}</button>`}</div>`}).join('')||`<div class="empty">Keine Fristen${f!=='alle'?' in „'+esc(f)+'“':''}.<br><span class="small">Tipp: TÜV, Ausweis, Garantien, Heizungswartung …</span></div>`;
+  return head(k,'Fristen',L.length?`${soon} in den nächsten 30 Tagen`:'TÜV, Ausweis, Garantien & Co.','newFrist')+(cats.length>2?`<div class="chips">${cats.map(c=>`<button class="chip ${c===f?'on':''}" data-act="frCat" data-c="${c}">${c==='alle'?'Alle':c}</button>`).join('')}</div>`:'')+`<div class="list">${rows}</div>`}};
+function frForm(x,tpl){const e=x||{};const t=tpl||[];
+  const defDate=e.date||(t[4]?(()=>{const y=new Date().getFullYear();let d=`${y}-${t[4]}`;if(daysUntil(d)<0)d=`${y+1}-${t[4]}`;return d})():iso(addDays(new Date(),30)));
+  form(x?'Frist bearbeiten':'Neue Frist',[{k:'title',l:'Was?',v:e.title||t[0]||'',req:1,ph:'z. B. TÜV Golf'},[{k:'cat',l:'Bereich',t:'select',o:Object.keys(FR_CATS),v:e.cat||t[1]||'Sonstiges'},{k:'date',l:'Fällig am',t:'date',v:defDate,req:1}],[{k:'repeat',l:'Wiederholen',t:'select',o:['einmalig','alle 3 Monate','alle 6 Monate','jährlich','alle 2 Jahre','alle 3 Jahre','alle 5 Jahre','alle 10 Jahre'],v:({0:'einmalig',3:'alle 3 Monate',6:'alle 6 Monate',12:'jährlich',24:'alle 2 Jahre',36:'alle 3 Jahre',60:'alle 5 Jahre',120:'alle 10 Jahre'})[e.repeat??t[2]??0]||'einmalig'},{k:'remind',l:'Erinnern (Tage vorher)',v:(e.remind||t[3]||[30,7,1]).join(', '),ph:'30, 7, 1'}],{k:'note',l:'Notiz (optional)',t:'textarea',v:e.note||'',ph:'z. B. Kennzeichen, Gerät, Kaufbeleg-Nr.'}],d=>{
+   const rep={'einmalig':0,'alle 3 Monate':3,'alle 6 Monate':6,'jährlich':12,'alle 2 Jahre':24,'alle 3 Jahre':36,'alle 5 Jahre':60,'alle 10 Jahre':120}[d.repeat]||0;
+   const rem=[...new Set(String(d.remind).split(/[^\d]+/).filter(Boolean).map(Number).filter(n=>n>=0&&n<=730))].sort((a,b)=>b-a);
+   const o=x||{id:uid(),done:false};Object.assign(o,{title:d.title.trim(),cat:d.cat,date:d.date,repeat:rep,remind:rem.length?rem:[30,7,1],note:d.note});
+   if(!x)(S.deadlines=S.deadlines||[]).push(o);const fl=$('#f-frfile')&&$('#f-frfile').files[0];if(fl)setTimeout(()=>uploadDoc(o,fl,'frist'),50)},
+   (x?'':`<div class="field" id="frTplBox"><label>Schnellvorlage – antippen füllt alles aus</label><div class="chips" style="margin:0">${FR_TPL.map((p,i)=>`<button type="button" class="chip" data-act="frTpl" data-i="${i}">${esc(p[0])}</button>`).join('')}</div></div>`)+(CLOUD?`<div class="field"><label for="f-frfile">Dokument (z. B. Kaufbeleg, Prüfbericht – optional)</label><input id="f-frfile" type="file" accept="application/pdf,image/*"></div>`:''))}
+Object.assign(A,{
+ newFrist(){frForm(null);const t=$('#frTplBox');if(t)$('#mform').prepend(t)},
+ frTpl(d){const t=FR_TPL[+d.i];const v=(k,x)=>{const el=$('#f-'+k);if(el)el.value=x};
+  v('title',t[0]);v('cat',t[1]);v('repeat',({0:'einmalig',6:'alle 6 Monate',12:'jährlich',24:'alle 2 Jahre'})[t[2]]||'einmalig');v('remind',t[3].join(', '));
+  if(t[4]){const y=new Date().getFullYear();let x=`${y}-${t[4]}`;if(daysUntil(x)<0)x=`${y+1}-${t[4]}`;v('date',x)}
+  document.querySelectorAll('[data-act=frTpl]').forEach(b=>b.classList.toggle('on',b.dataset.i===d.i));const ti=$('#f-title');ti&&!matchMedia('(pointer:coarse)').matches&&ti.focus()},
+ frCat(d){UI.frCat=d.c;renderOne('fristen')},
+ frEdit(d){frForm((S.deadlines||[]).find(x=>x.id===d.id))},
+ frDetail(d){const f=(S.deadlines||[]).find(x=>x.id===d.id);if(!f)return;const [st,dc]=frStatus(daysUntil(f.date));const r=(a,b)=>b?`<div class="row"><div class="main muted">${a}</div><b style="text-align:right">${b}</b></div>`:'';
+  openModal(`<h2>${esc(f.title)}</h2>${r('Bereich',esc(f.cat))}${r('Fällig',`${dOf(f.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long',year:'numeric'})} · <span class="dot ${dc}"></span>${st}`)}${r('Wiederholung',f.repeat?(f.repeat%12?'alle '+f.repeat+' Monate':f.repeat===12?'jährlich':'alle '+f.repeat/12+' Jahre'):'einmalig')}${r('Erinnerung',(f.remind||[]).map(n=>n===0?'am Tag':n+' Tage vorher').join(', '))}${f.lastDone?r('Zuletzt erledigt',dOf(f.lastDone).toLocaleDateString('de-DE')):''}${f.note?`<p class="small" style="white-space:pre-wrap">${esc(f.note)}</p>`:''}
+   <div class="mfoot" style="flex-wrap:wrap">${CLOUD?`<button class="btn ghost" data-act="${f.file?'frOpenDoc':'frAttach'}" data-id="${f.id}">${ic(f.file?'receipt':'clip')} ${f.file?'Dokument':'Dokument anhängen'}</button>`:''}<button class="btn ghost" data-act="frDelete" data-id="${f.id}" style="color:var(--bad)">Löschen</button><button class="btn ghost" data-act="frEdit" data-id="${f.id}">Bearbeiten</button><button class="btn" data-act="frDone" data-id="${f.id}">${ic('check')} Erledigt</button></div>`,{noFocus:true})},
+ frDone(d){const f=(S.deadlines||[]).find(x=>x.id===d.id);if(!f)return;const prev={date:f.date,done:f.done,lastDone:f.lastDone};UI.lastDeleted={kind:'frDone',id:f.id,prev};f.lastDone=today();
+  if(f.repeat){let n=frAddMonths(f.date,f.repeat);while(daysUntil(n)<0)n=frAddMonths(n,f.repeat);f.date=n;closeModal();render();toastUndo(`Erledigt – nächste Frist ${dOf(n).toLocaleDateString('de-DE')}`)}
+  else{f.done=true;closeModal();render();toastUndo(`„${f.title}“ erledigt`)}},
+ frDelete(d){closeModal();delUndo('deadlines',d.id,f=>f.title)},
+ frAttach(d){UI.attachFor='frist:'+d.id;const el=$('#attachIn');el.value='';el.click()},
+ async frOpenDoc(d){const f=(S.deadlines||[]).find(x=>x.id===d.id);if(!f||!f.file||!sb)return;const w=window.open('','_blank');const {data,error}=await sb.storage.from('belege').createSignedUrl(f.file,600);if(error||!data){if(w)w.close();toast('Dokument nicht abrufbar');return}if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl}
+});
+{const u=A.undo;A.undo=function(d,el){const x=UI.lastDeleted;if(x&&x.kind==='frDone'){const f=(S.deadlines||[]).find(y=>y.id===x.id);if(f)Object.assign(f,x.prev);UI.lastDeleted=null;render();toast('Wiederhergestellt');return}return u(d,el)}}
+document.addEventListener('change',e=>{if(e.target.id==='attachIn'&&e.target.files[0]&&String(UI.attachFor||'').startsWith('frist:')){const f=(S.deadlines||[]).find(x=>x.id===UI.attachFor.slice(6));if(f)uploadDoc(f,e.target.files[0],'frist').then(()=>A.frDetail({id:f.id}))}});
 
 /* ---------- v0.9 · Animationen ---------- */
 const MOTION=!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1260,6 +1318,7 @@ function morningHTML(){
   const due=[...D.muell.map(m=>row('🗑 '+esc(m.title),esc(m.sub))),
     ...S.bills.filter(b=>!b.paid&&daysUntil(b.due)<=1).map(b=>row(esc(b.vendor),daysUntil(b.due)<0?'überfällig':daysUntil(b.due)===0?'heute fällig':'morgen fällig',eur(b.amount))),
     ...S.subs.filter(x=>x.active&&daysUntil(subNext(x))<=1).map(x=>row(esc(x.name),'Abbuchung '+relDay(subNext(x)),eur(x.price))),
+    ...frAll().filter(f=>daysUntil(f.date)<=7).map(f=>row('⏰ '+esc(f.title),daysUntil(f.date)<0?'überfällig seit '+relDay(f.date).replace('vor ',''):daysUntil(f.date)===0?'heute fällig':'fällig '+relDay(f.date),'',`data-act="frDetail" data-id="${f.id}"`)),
     ...ins.map(([i,d])=>row('Kündigungsfrist '+esc(i.type)+(i.name?' '+esc(i.name):''),'noch '+daysUntil(d)+' Tage · bis '+dOf(d).toLocaleDateString('de-DE')))].join('');
   const free=S.tasks.some(x=>!x.done&&x.due&&x.due<=today()&&!(x.planned&&x.planned.day===today()));
   return `<div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h2 style="margin:0">Guten Morgen${s.name?', '+esc(s.name):''}</h2><div class="muted small" style="margin-top:4px">${n.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}${wx?' · '+wx:''}</div></div><button class="rb" data-act="close" aria-label="Schließen">✕</button></div>
@@ -1387,7 +1446,7 @@ async function geocode(city){try{const r=await fetch(`https://geocoding-api.open
 /* ---------- Boot ---------- */
 renderStatic();applyTheme();render();introHeader();loadWeather();
 if(CLOUD)startCloud();
-$('.foot').textContent=CLOUD?'Life OS · v1.1 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.1 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
+$('.foot').textContent=CLOUD?'Life OS · v1.2 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.2 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
 if(location.hash==='#morgen'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(!(CLOUD&&!USER))showMorning();else UI.morningAfterLogin=true},700)}
 else if(/^#w-/.test(location.hash)){const w=location.hash.slice(3);setTimeout(()=>flash(w),400);history.replaceState(null,'',location.pathname+location.search)}
 renderNight();
