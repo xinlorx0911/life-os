@@ -344,6 +344,17 @@ button:active,.qa:active,.kp:active,.btn:active{transform:scale(.95)!important;t
 #night:not([hidden]){animation:fadeup 1s var(--ease)}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){z-index:2}
+
+/* Adress-Vorschläge */
+.acbox{position:absolute;left:0;right:0;top:calc(100% - 4px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh2);padding:6px;max-height:300px;overflow:auto;animation:fadeup .2s var(--ease)}
+.aci{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:12px}
+.aci:hover,.aci.on{background:var(--row)}
+.aci .acic{width:30px;height:30px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none}.aci .acic svg{width:14px;height:14px}
+.aci .tt{display:block}.aci .sub{display:block}
+.acft{font:500 9.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 10px 2px}
+.acnone{padding:12px;color:var(--muted);font-size:13px}
+.achint{font-size:11.5px;color:var(--muted);margin-top:2px}.achint.ok{color:var(--ok);font-weight:600}
+.field:has(.acbox){z-index:31}
 </style>
 </head>
 <body>
@@ -688,7 +699,7 @@ const A={
   icl.length?`<p class="small muted">Der Termin wird im gewählten iCloud-Kalender angelegt und erscheint dann auch auf allen Apple-Geräten.</p>`:(CLOUD?`<p class="small muted">Deine iCloud-Kalender stehen hier zur Auswahl, sobald einmal synchronisiert wurde (Verbindungen → Jetzt synchronisieren).</p>`:''))},
  delEvent(d){const e=S.events.find(x=>x.id===d.id);S.events=S.events.filter(x=>x.id!==d.id);render();toast(`„${e.title}“ gelöscht`)},
  travel(d){const e=S.events.find(x=>x.id===d.id);e.travel=Math.max(0,(+e.travel||0)+ +d.v);e.travelManual=true;e.travelFor=e.location;render()},
- route(){const e=nextTrip();form('Route planen',[{k:'to',l:'Ziel',v:e?e.location:'',req:1,ph:'Adresse oder Ort'}],d=>{openModal(`<h2>Route bereit</h2><p class="muted">${esc(d.to)}</p><div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button><a class="btn" href="${mapsUrl(d.to)}" target="_blank" rel="noopener">${ic('map')} In Apple Karten öffnen</a></div>`);return false})},
+ route(){const e=nextTrip(),home=S.settings.home||'';form('Route planen',[{k:'from',l:'Start',v:'',ph:home?'leer = Zuhause ('+home+')':'Startadresse'},{k:'via',l:'Zwischenziel (optional)',ph:'z. B. Bäcker, Tankstelle'},{k:'to',l:'Ziel',v:e?e.location:'',req:1,ph:'Adresse oder Ort'}],d=>{routeResult(d);return false},`<p class="small muted">Beim Tippen erscheinen passende Adressen. Fahrzeit und Kilometer berechnet HeiGIT${CLOUD?'':' (in der Vorschau nicht verfügbar)'}.</p>`)},
  newTx(){form('Buchung erfassen',[[{k:'type',l:'Art',t:'select',o:['Ausgabe','Einnahme'],v:'Ausgabe'},{k:'amount',l:'Betrag (€)',t:'number',req:1}],[{k:'cat',l:'Kategorie',t:'select',o:[...Object.keys(S.budget.cats),'Gehalt','Fixkosten'],v:'Lebensmittel'},{k:'date',l:'Datum',t:'date',v:today()}],{k:'desc',l:'Beschreibung'}],d=>{const a=parseFloat(d.amount);if(!(a>0)){toast('Bitte gültigen Betrag eingeben');return false}S.tx.push({id:uid(),type:d.type==='Einnahme'?'in':'out',amount:a,cat:d.cat,date:d.date,desc:d.desc});toast('Gespeichert')})},
  newBill(){form('Rechnung hinzufügen',[{k:'vendor',l:'Anbieter',req:1},[{k:'amount',l:'Betrag (€)',t:'number',req:1},{k:'due',l:'Zahlungsfrist',t:'date',v:iso(addDays(new Date(),14))}],{k:'cat',l:'Kategorie',t:'select',o:['Fixkosten','Versicherung','Haushalt','Internet','Sonstiges'],v:'Sonstiges'},{k:'note',l:'Notiz',t:'textarea'}],d=>{const b={id:uid(),vendor:d.vendor,amount:parseFloat(d.amount)||0,due:d.due,cat:d.cat,note:d.note,paid:false};S.bills.push(b);const f=$('#f-file')&&$('#f-file').files[0];if(f)setTimeout(()=>uploadBeleg(b,f),50)},CLOUD?`<div class="field"><label for="f-file">Beleg – PDF oder Foto (optional)</label><input id="f-file" type="file" accept="application/pdf,image/*"></div>`:`<p class="small muted">Belege (PDF/Foto) gibt es in der verbundenen App.</p>`)},
  payBill(d){const b=S.bills.find(x=>x.id===d.id);b.paid=true;b.paidOn=today();toast(`${b.vendor} als bezahlt markiert`);render()},
@@ -1179,6 +1190,44 @@ function introHeader(){if(!MOTION)return;document.body.classList.add('intro');do
 // Haken: kleiner Sprung
 for(const k of ['toggleTask','toggleShop']){const f=A[k];if(!f)continue;A[k]=function(d,el){f(d,el);requestAnimationFrame(()=>{const b=document.querySelector(`.cb.on[data-act="${k}"][data-id="${d.id}"]`);b&&b.classList.add('pop')})}}
 
+/* ---------- Adress-Vorschläge beim Tippen (HeiGIT, ohne Schlüssel im Browser) ---------- */
+const ADDR_SEL='#f-location,#f-via,#f-to,#f-from,#c-home,#ev-loc,#ev-via,[data-addr]';
+const AC={el:null,box:null,items:[],sel:-1,t:0,cache:new Map(),picked:new Map(),seq:0};
+async function addrSuggest(q){const k=q.trim().toLowerCase();if(AC.cache.has(k))return AC.cache.get(k);
+  const s=S.settings;let res=[];
+  if(CLOUD&&USER){try{res=(await callFn('route-time',{action:'suggest',text:q,lat:s.lat,lon:s.lon})).results||[]}catch(e){console.warn('Vorschläge',e);res=null}}
+  if(!res||(!res.length&&!(CLOUD&&USER))){try{const r=await fetch(`https://photon.komoot.io/api/?${new URLSearchParams({q,lang:'de',limit:'6',...(s.lat?{lat:s.lat,lon:s.lon}:{})})}`);const j=await r.json();
+    res=(j.features||[]).map(f=>{const p=f.properties||{},st=[p.street,p.housenumber].filter(Boolean).join(' '),pl=[p.postcode,p.city||p.town||p.village||p.county].filter(Boolean).join(' ');const name=p.name||st;return{label:[name,name!==st&&st?st:'',pl].filter(Boolean).join(', '),name,detail:[name!==st?st:'',pl].filter(Boolean).join(', '),layer:p.osm_key==='place'?'locality':p.type==='house'?'address':'venue',lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1]}}).filter((x,i,a)=>x.label&&a.findIndex(y=>y.label===x.label)===i)}catch(_){res=res||[]}}
+  AC.cache.set(k,res);return res}
+function acClose(){AC.box&&AC.box.remove();AC.box=null;AC.items=[];AC.sel=-1;if(AC.el)AC.el.setAttribute('aria-expanded','false')}
+function acHint(el){const f=el.closest('.field')||el.parentElement;let h=f.querySelector('.achint');const v=el.value.trim();
+  if(!v){h&&h.remove();return}if(!h){h=document.createElement('div');h.className='achint';f.appendChild(h)}
+  const ok=AC.picked.has(v.toLowerCase());h.classList.toggle('ok',ok);h.textContent=ok?'✓ Adresse erkannt – Route wird genau berechnet':'Tipp: Vorschlag antippen, dann stimmt die Route sicher'}
+function acRender(){if(!AC.el)return;const f=AC.el.closest('.field')||AC.el.parentElement;f.style.position='relative';
+  if(!AC.box){AC.box=document.createElement('div');AC.box.className='acbox';AC.box.setAttribute('role','listbox');f.appendChild(AC.box);AC.el.setAttribute('aria-expanded','true')}
+  const ico={address:'home',venue:'map',street:'map',locality:'map'};
+  AC.box.innerHTML=AC.items.length?AC.items.map((r,i)=>`<button type="button" role="option" class="aci ${i===AC.sel?'on':''}" data-i="${i}"><span class="acic">${ic(r.layer==='address'?'home':'map')}</span><span class="main"><span class="tt">${esc(r.name||r.label)}</span><span class="sub">${esc(r.detail||'')}</span></span></button>`).join('')+`<div class="acft">Adressen: OpenStreetMap · HeiGIT</div>`:`<div class="acnone">Keine Adresse gefunden – genauer tippen, z. B. mit Ort</div>`}
+function acPick(i){const r=AC.items[i];if(!r||!AC.el)return;const el=AC.el;el.value=r.label;AC.picked.set(r.label.toLowerCase(),r);el.dataset.lat=r.lat;el.dataset.lon=r.lon;acClose();acHint(el);el.dispatchEvent(new Event('change',{bubbles:true}));
+  const next=[...el.form?el.form.querySelectorAll('input,select,textarea,button[type=submit]'):[]].find((x,j,a)=>a.indexOf(el)<j&&!x.disabled&&x.type!=='hidden');next&&!matchMedia('(pointer:coarse)').matches&&next.focus()}
+document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches(ADDR_SEL))return;el.setAttribute('autocomplete','off');AC.el=el;delete el.dataset.lat;delete el.dataset.lon;acHint(el);clearTimeout(AC.t);
+  const q=el.value.trim();if(q.length<3){acClose();return}
+  AC.t=setTimeout(async()=>{const my=++AC.seq;const res=await addrSuggest(q);if(my!==AC.seq||AC.el!==el||document.activeElement!==el)return;AC.items=res||[];AC.sel=-1;acRender()},320)});
+document.addEventListener('keydown',e=>{if(!AC.box||e.target!==AC.el)return;const n=AC.items.length;
+  if(e.key==='ArrowDown'){e.preventDefault();AC.sel=(AC.sel+1)%n;acRender()}else if(e.key==='ArrowUp'){e.preventDefault();AC.sel=(AC.sel-1+n)%n;acRender()}
+  else if(e.key==='Enter'&&AC.sel>=0){e.preventDefault();acPick(AC.sel)}else if(e.key==='Escape'){e.stopPropagation();acClose()}},true);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.aci');if(b){e.preventDefault();acPick(+b.dataset.i);return}if(AC.box&&!e.target.closest('.acbox')&&e.target!==AC.el)acClose()},true);
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(ADDR_SEL)){e.target.setAttribute('autocomplete','off');acHint(e.target)}});
+
+function routeResult(d){const from=d.from.trim(),via=d.via.trim(),to=d.to.trim();
+  const maps=`<div class="mrow" style="margin-top:14px">${via?`<a class="btn ghost" href="${mapsUrl(via)}" target="_blank" rel="noopener">${ic('map')} Zum Zwischenziel</a>`:''}<a class="btn" href="${mapsUrl(to)}" target="_blank" rel="noopener">${ic('map')} ${via?'Zum Ziel':'In Apple Karten öffnen'}</a></div>`;
+  const head=`<h2>Route</h2><div class="tl">${[[from||'Zuhause','Start'],...(via?[[via,'Zwischenziel']]:[]),[to,'Ziel']].map(([a,l])=>`<div class="tli ${l==='Ziel'?'':'travel'}"><div class="tlt" style="width:96px;font-size:12px">${l}</div><div class="tlb">${esc(a)}</div></div>`).join('')}</div>`;
+  if(!(CLOUD&&USER)){openModal(head+`<p class="muted small" style="margin-top:12px">Fahrzeit wird nach dem Anmelden mit HeiGIT berechnet.</p>`+maps+`<div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button></div>`,{noFocus:true});return}
+  openModal(head+`<div id="rres" class="big" style="margin-top:14px;font-size:34px">…<small>wird berechnet</small></div>`+maps+`<div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button></div>`,{noFocus:true});
+  callFn('route-time',{action:'compute',from:from||undefined,via:via||undefined,to}).then(r=>{const el=$('#rres');if(!el)return;
+    el.innerHTML=`${r.minutes}<small>Min · ${String(r.km).replace('.',',')} km</small>`;
+    const n=new Date(Date.now()+r.minutes*60000+(via?10*60000:0));
+    el.insertAdjacentHTML('afterend',`<div class="small muted">${r.legs&&r.legs.length>1?r.legs.map((g,i)=>`${i?'Zwischenziel → Ziel':'Start → Zwischenziel'}: ${g.minutes} Min`).join(' · ')+' · ':''}inkl. ${r.trafficPct} % Verkehrsaufschlag · los jetzt = an ca. ${hm(n)} Uhr${via?' (mit 10 Min Stopp)':''}</div>`)})
+  .catch(err=>{const el=$('#rres');if(el)el.innerHTML=`<span style="font-size:15px;color:var(--bad)">${esc(err.message)}</span>`})}
 /* ---------- Morgen-Übersicht (öffnet sich einmal pro Tag automatisch) ---------- */
 function morningHTML(){
   const D=reportData(),n=D.n,s=S.settings,mp=s.morningPopup||{};
