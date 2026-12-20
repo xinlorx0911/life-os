@@ -1580,12 +1580,15 @@ const HK_DEF=()=>({tiles:[
 const hkCfg=()=>{if(!S.settings.smart)S.settings.smart=HK_DEF();return S.settings.smart};
 const hkStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const HK_CTL={pause:'Pause',weiter:'Weiter',zurueck:'Zurück',lauter:'Lauter',leiser:'Leiser'};
+const HK_BTN=[['leiser','−','Leiser'],['zurueck','⏮','Vorheriges Lied'],['start','▶','Start'],['pause','⏸','Pause'],['weiter','⏭','Nächstes Lied'],['lauter','+','Lauter']];
+const HK_CTL_DEF={zurueck:'LO Letztes Lied',start:'LO Musik Start',pause:'LO Musik Pause',weiter:'LO Musik Nächstes Lied',lauter:'',leiser:''};
+const hkCtlNames=()=>{const c=hkCfg();if(!c.ctlNames)c.ctlNames={...HK_CTL_DEF};return c.ctlNames};
 const hkMode=()=>hkCfg().mode||'einzeln';
 // Liste aller Kurzbefehl-Namen, die für die aktuelle Einrichtung nötig sind
 function hkNames(){const c=hkCfg(),one=hkMode()==='einzeln',out=[];
   for(const t of c.tiles){const o=HK[t.kind][2];const vals=t.kind==='heizung'?(t.temps||[18,20,22]).map(String):o;
     if(one&&vals)vals.forEach(v=>out.push([t.sc+' '+v,t,v]));else out.push([t.sc,t,vals?vals.join(' / '):null])}
-  if(c.tiles.some(t=>t.kind==='musik')){if(one)Object.values(HK_CTL).forEach(v=>out.push(['LO Musik '+v,{kind:'ctl',name:v},v]));else out.push([c.ctrl||'LO Musik Steuerung',{kind:'ctl',name:'Steuerung'},Object.keys(HK_CTL).join(' / ')])}
+  if(c.tiles.some(t=>t.kind==='musik')){if(one)HK_BTN.forEach(([k,,l])=>{const n=hkCtlNames()[k];if(n)out.push([n,{kind:'ctl',name:l},l])});else out.push([c.ctrl||'LO Musik Steuerung',{kind:'ctl',name:'Steuerung'},Object.keys(HK_CTL).join(' / ')])}
   return out}
 function hkRun(sc,input,label){
   if(hkMode()==='einzeln'&&input!=null&&input!==''){sc=sc+' '+input;input=null}
@@ -1608,7 +1611,7 @@ W.zuhause={name:'Zuhause',render(k){
   ${sc.length?`<div class="hkscn">${sc.map(t=>`<button class="hkscb" data-act="hkScene" data-id="${t.id}">${ic('spark')}<span>${esc(t.name)}</span>${hkState(t)?`<small>${hkAgo(hkState(t))}</small>`:''}</button>`).join('')}</div>`:''}
   ${dev.length?`<div class="hkgrid">${dev.map(tile).join('')}</div>`:''}
   ${mus.length?`<div class="grp">Musik</div><div class="hkmus"><div class="hkpl">${mus.map(t=>`<button class="hkplb ${hkState(t)&&c.lastMusic===t.id?'on':''}" data-act="hkMusic" data-id="${t.id}"><span class="hkcov" style="--h:${(t.name.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0)*37)%360}">${ic('heart')}</span><span class="main"><span class="tt">${esc(t.name)}</span><span class="sub">${esc(t.room||'')}</span></span></button>`).join('')}</div>
-   <div class="hkctl">${[['leiser','−','Leiser'],['zurueck','⏮','Zurück'],['pause','⏯','Wiedergabe / Pause'],['weiter','⏭','Weiter'],['lauter','+','Lauter']].map(([v,s,l])=>`<button class="hkcb ${v==='pause'?'main':''}" data-act="hkCtl" data-v="${v}" title="${l}" aria-label="${l}">${s}</button>`).join('')}</div></div>`:''}
+   <div class="hkctl">${(hkMode()==='einzeln'?HK_BTN.filter(([v])=>hkCtlNames()[v]):[['leiser','−','Leiser'],['zurueck','⏮','Zurück'],['pause','⏯','Wiedergabe / Pause'],['weiter','⏭','Weiter'],['lauter','+','Lauter']]).map(([v,s,l])=>`<button class="hkcb ${v==='pause'||v==='start'?'main':''}" data-act="hkCtl" data-v="${v}" title="${l}" aria-label="${l}">${s}</button>`).join('')}</div></div>`:''}
   ${!T.length?'<div class="empty">Noch nichts eingerichtet.<br><button class="btn small" style="margin-top:8px" data-act="hkSetup">Zuhause einrichten</button></div>':''}`}};
 Object.assign(A,{
  hkScene(d){const t=hkCfg().tiles.find(x=>x.id===d.id);if(!t)return;hkSet(t,'ausgeführt');hkRun(t.sc,null,t.name)},
@@ -1619,17 +1622,18 @@ Object.assign(A,{
  hkUnlock(){const id=UI.hkConfirm;closeModal();A.hkSend({id,v:'auf'});UI.hkConfirm=null},
  hkTemp(d){const t=hkCfg().tiles.find(x=>x.id===d.id);if(!t)return;hkSet(t,d.v);hkRun(t.sc,d.v,`${t.name} ${d.v}°`)},
  hkMusic(d){const c=hkCfg(),t=c.tiles.find(x=>x.id===d.id);if(!t)return;c.lastMusic=t.id;hkSet(t,'läuft');hkRun(t.sc,null,t.name)},
- hkCtl(d){if(hkMode()==='einzeln')hkRun('LO Musik '+HK_CTL[d.v],null,'Musik '+HK_CTL[d.v]);else hkRun(hkCfg().ctrl||'LO Musik Steuerung',d.v,'Musik '+d.v)},
+ hkCtl(d){if(hkMode()==='einzeln'){const n=hkCtlNames()[d.v];if(n)hkRun(n,null,(HK_BTN.find(x=>x[0]===d.v)||[])[2]||n);return}else hkRun(hkCfg().ctrl||'LO Musik Steuerung',d.v,'Musik '+d.v)},
  hkSetup(){const c=hkCfg();UI.hkEdit=null;
   openModal(`<h2>Zuhause einrichten</h2><p class="small muted">Jede Kachel startet einen Kurzbefehl mit genau diesem Namen. Wie du die Kurzbefehle anlegst, steht unter „Anleitung“.</p>
   <div>${c.tiles.map(t=>`<div class="row"><span class="ico" style="width:32px;height:32px;background:var(--card2);color:var(--ink)">${ic(HK[t.kind][1])}</span><div class="main" data-act="hkEditTile" data-id="${t.id}" style="cursor:pointer"><div class="tt">${esc(t.name)}${t.room?' · '+esc(t.room):''}</div><div class="sub">${HK[t.kind][0]} · Kurzbefehl „${esc(t.sc)}“${hkMode()==='eingabe'?(HK[t.kind][2]?' · Eingabe: '+HK[t.kind][2].join(' / '):t.kind==='heizung'?' · Eingabe: '+(t.temps||[]).join(' / '):''):''}</div></div><button class="rmv muted" data-act="hkDelTile" data-id="${t.id}" aria-label="Entfernen">${ic('trash')}</button></div>`).join('')||'<div class="empty">Keine Kacheln</div>'}</div>
   <div class="field" style="margin-top:12px"><label>Art der Kurzbefehle</label><div class="seg" style="display:flex"><button type="button" style="flex:1" class="${hkMode()==='einzeln'?'on':''}" data-act="hkModeSet" data-m="einzeln">Einfach – je Knopf ein Kurzbefehl</button><button type="button" style="flex:1" class="${hkMode()==='eingabe'?'on':''}" data-act="hkModeSet" data-m="eingabe">Profi – ein Kurzbefehl mit „Wenn“</button></div></div>
   ${hkMode()==='eingabe'?`<div class="field"><label for="hk-ctrl">Kurzbefehl für Musik-Steuerung (Eingabe: pause / weiter / zurueck / lauter / leiser)</label><input id="hk-ctrl" value="${esc(c.ctrl||'LO Musik Steuerung')}"></div>`:''}
+  ${hkMode()==='einzeln'&&c.tiles.some(t=>t.kind==='musik')?`<div class="grp">Musik-Knöpfe – Name deines Kurzbefehls (leer = Knopf ausblenden)</div><div class="frow">${HK_BTN.map(([k,sy,l])=>`<div class="field"><label for="hkc-${k}">${sy} ${l}</label><input id="hkc-${k}" data-hkc="${k}" value="${esc(hkCtlNames()[k]||'')}" placeholder="nicht verwendet"></div>`).join('')}</div>`:''}
   <div class="grp">Diese Kurzbefehle brauchst du (${hkNames().length})</div><div class="hknames">${hkNames().map(([n])=>`<button type="button" class="chip" data-act="hkCopy" data-n="${esc(n)}" title="Namen kopieren">${esc(n)}</button>`).join('')}</div><p class="small muted">Tippen kopiert den Namen – in der Kurzbefehle-App beim Umbenennen einfügen.</p>
   <div class="mfoot" style="flex-wrap:wrap"><button class="btn ghost" data-act="hkGuide">Anleitung</button><button class="btn ghost" data-act="hkReset">Beispiele laden</button><button class="btn ghost" data-act="hkNewTile">${ic('plus')} Kachel</button><button class="btn" data-act="hkSaveCtl">Fertig</button></div>`,{noFocus:true})},
  hkModeSet(d){hkCfg().mode=d.m;save();A.hkSetup()},
  hkCopy(d){(navigator.clipboard?navigator.clipboard.writeText(d.n):Promise.reject()).then(()=>toast(`„${d.n}“ kopiert`),()=>toast(d.n))},
- hkSaveCtl(){const v=$('#hk-ctrl');if(v)hkCfg().ctrl=v.value.trim()||'LO Musik Steuerung';closeModal();render()},
+ hkSaveCtl(){document.querySelectorAll('[data-hkc]').forEach(i=>{hkCtlNames()[i.dataset.hkc]=i.value.trim()});const v=$('#hk-ctrl');if(v)hkCfg().ctrl=v.value.trim()||'LO Musik Steuerung';closeModal();render()},
  hkReset(){const s=hkCfg().state;S.settings.smart={...HK_DEF(),state:s};render();A.hkSetup()},
  hkDelTile(d){const c=hkCfg(),i=c.tiles.findIndex(x=>x.id===d.id);if(i<0)return;const t=c.tiles.splice(i,1)[0];render();A.hkSetup();UI.lastDeleted={kind:'hkTile',item:t,idx:i};toastUndo(`„${t.name}“ entfernt`)},
  hkNewTile(){A.hkEditTile({})},
@@ -1658,6 +1662,7 @@ Object.assign(A,{
 function hkHash(){const h=location.hash;if(/^#home-(ok|err):/.test(h)){const ok=h.startsWith('#home-ok'),l=decodeURIComponent(h.split(':').slice(1).join(':'));history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast(ok?`✓ ${l}`:`Kurzbefehl „${l}“ fehlgeschlagen – Name prüfen`),500)}}
 hkHash();addEventListener('hashchange',hkHash);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&UI.hkLast)UI.hkLast.at=0});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.hkc!=null){hkCtlNames()[e.target.dataset.hkc]=e.target.value.trim();save();renderOne('zuhause')}});
 
 /* ---------- Morgen-Übersicht (öffnet sich einmal pro Tag automatisch) ---------- */
 function morningHTML(){
@@ -1802,7 +1807,7 @@ async function geocode(city){try{const r=await fetch(`https://geocoding-api.open
 /* ---------- Boot ---------- */
 renderStatic();applyTheme();render();introHeader();loadWeather();
 if(CLOUD)startCloud();
-$('.foot').textContent=CLOUD?'Life OS · v1.4.1 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.4.1 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
+$('.foot').textContent=CLOUD?'Life OS · v1.4.2 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.4.2 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
 if(location.hash==='#morgen'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(!(CLOUD&&!USER))showMorning();else UI.morningAfterLogin=true},700)}
 else if(/^#w-/.test(location.hash)){const w=location.hash.slice(3);setTimeout(()=>flash(w),400);history.replaceState(null,'',location.pathname+location.search)}
 renderNight();
