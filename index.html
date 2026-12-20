@@ -392,6 +392,31 @@ body.paged .hrow.stuck{visibility:hidden}
 .fbseg{display:flex}.fbseg button{flex:1;padding:8px 10px;font-size:13px}
 @media (max-width:940px){.fbkps{grid-template-columns:repeat(3,minmax(0,1fr))}.fbrow{grid-template-columns:34px 96px 110px minmax(0,1fr)}.fbrow>div:nth-child(4),.fbrow>div:nth-child(6){display:none}}
 @media (max-width:680px){.page{left:0;padding-left:14px;padding-right:14px}.fbkps{grid-template-columns:repeat(2,minmax(0,1fr))}.fbrow{grid-template-columns:30px 1fr auto}.fbrow>div:nth-child(5){grid-column:2/4}.fbhead{display:none}}
+
+/* Zuhause */
+.hkscn{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}.hkscn::-webkit-scrollbar{display:none}
+.hkscb{flex:none;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--row)),var(--row));border:1px solid var(--line);font-weight:600;font-size:14px;box-shadow:var(--hl)}
+.hkscb svg{color:var(--accent)}.hkscb small{font-weight:500;color:var(--muted);font-size:11px}
+.hkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.hkt{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--row);border:1px solid var(--line);border-radius:20px;padding:12px;min-height:96px;transition:background .3s var(--ease),color .3s,transform .3s var(--spring),box-shadow .3s;box-shadow:var(--hl)}
+.hkh{display:flex;gap:10px;align-items:flex-start}.hki{width:34px;height:34px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none;transition:background .3s,color .3s}.hki svg{width:16px;height:16px}
+.hkt .tt{font-size:14px}.hkt .sub{font-size:12px}.hkv{font:600 20px var(--disp);font-variant-numeric:tabular-nums}
+.hks{font-size:12px;color:var(--muted);margin-top:auto}
+.hkb{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}.hkb .chip{padding:5px 10px}
+.hkt.on{background:linear-gradient(140deg,#ffd27a,#ffb04a);color:#1a1205;border-color:transparent;box-shadow:0 10px 24px -12px rgba(255,150,40,.7)}
+.hkt.on .hki{background:rgba(255,255,255,.55);color:#1a1205}.hkt.on .sub,.hkt.on .hks{color:rgba(26,18,5,.7)}
+.hkt.on .chip{background:rgba(255,255,255,.45);color:#1a1205}.hkt.on .chip.on{background:#1a1205;color:#fff}
+@media (hover:hover){.hkt.tog:hover{transform:translateY(-2px)}}
+.hkmus{display:flex;flex-direction:column;gap:10px}
+.hkpl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.hkpl::-webkit-scrollbar{display:none}
+.hkplb{flex:none;display:flex;gap:10px;align-items:center;background:var(--row);border:1px solid var(--line);border-radius:18px;padding:8px 14px 8px 8px;text-align:left;min-width:170px}
+.hkplb .tt{display:block;font-size:14px}.hkplb .sub{display:block;font-size:12px}
+.hkcov{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;background:linear-gradient(135deg,hsl(var(--h) 80% 60%),hsl(calc(var(--h) + 50) 70% 40%))}
+.hkplb.on{outline:2px solid var(--accent)}
+.hkctl{display:flex;gap:6px;justify-content:center;background:var(--row);border:1px solid var(--line);border-radius:999px;padding:5px;align-self:center}
+.hkcb{width:42px;height:42px;border-radius:50%;font-size:17px;display:grid;place-items:center;color:var(--ink)}
+.hkcb.main{background:var(--black);color:#fff;width:48px;height:48px}[data-theme=dark] .hkcb.main{background:#fff;color:#111}
+@media (hover:hover){.hkcb:hover{background:var(--card2)}.hkcb.main:hover{background:var(--black)}}
 </style>
 </head>
 <body>
@@ -438,7 +463,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]||''}</svg>`;
 const CFG=(window.LIFEOS_CONFIG&&window.LIFEOS_CONFIG.supabaseUrl&&!/DEIN-PROJEKT/.test(window.LIFEOS_CONFIG.supabaseUrl)&&!/HIER-DEN/.test(window.LIFEOS_CONFIG.supabaseAnonKey))?window.LIFEOS_CONFIG:null;
 const CLOUD=!!CFG;
 const KEY=CLOUD?'lifeos.cloud.v1':'lifeos.v1';
-const META={mobil:['s4',0],budget:['s4',0],ausgaben:['s4',1],aufgaben:['s8',0],kalender:['s4',0],rechnungen:['s4',0],abos:['s4',0],routinen:['s4',1],kochen:['s8',0],einkauf:['s4',0],notizen:['s4',0],muell:['s4',0],versicherungen:['s4',0],fristen:['s4',0]};
+const META={mobil:['s4',0],budget:['s4',0],ausgaben:['s4',1],aufgaben:['s8',0],kalender:['s4',0],rechnungen:['s4',0],abos:['s4',0],routinen:['s4',1],kochen:['s8',0],einkauf:['s4',0],notizen:['s4',0],muell:['s4',0],versicherungen:['s4',0],fristen:['s4',0],zuhause:['s8',0]};
 const ORDER=Object.keys(META);
 let S=null; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 function seed(){
@@ -537,7 +562,7 @@ function seed(){
 function emptyState(){const s=seed();for(const k of ['events','tasks','tx','subs','bills','shopping','notes','health','insurances','deadlines','trips'])s[k]=[];s.routines.forEach(r=>r.days=[]);s.water.count=0;return s}
 if(!S||!S.widgets) S=CLOUD?emptyState():seed();
 function migrate(){['events','tasks','tx','subs','bills','shopping','routines','recipes','notes','health','insurances','deadlines','trips'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});if(!S.settings.night)S.settings.night={on:true,from:'22:00',to:'06:30'};if(S.settings&&S.settings.city==='Berlin'&&+S.settings.lat===52.52&&!S.settings.cityChosen)Object.assign(S.settings,{city:'Kronach',lat:50.2412,lon:11.3280,cityChosen:true});const o=S.widgets.order;if(o.includes('finanzen')||!o.includes('budget')){S.widgets.order=[...ORDER];S.widgets.hidden=S.widgets.hidden.filter(k=>META[k])}
-  ORDER.forEach(k=>{if(!S.widgets.order.includes(k))S.widgets.order.push(k)});S.widgets.order=S.widgets.order.filter(k=>META[k])}
+  ORDER.forEach(k=>{if(!S.widgets.order.includes(k)){if(k==='zuhause')S.widgets.order.splice(Math.min(2,S.widgets.order.length),0,k);else S.widgets.order.push(k)}});S.widgets.order=S.widgets.order.filter(k=>META[k])}
 migrate();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(CLOUD)schedulePush()}
 const UI={taskTab:'heute',selDay:today(),recipeFilter:null,spendView:'tage'};
@@ -675,7 +700,7 @@ function renderOne(k,pre){const el=$('#w-'+k);if(!el)return;const a=document.act
   if(el.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){if(a.id&&!a.value){const id=a.id;el.outerHTML=html;const n=document.getElementById(id);n&&n.focus({preventScroll:true});return}DIRTY.add(k);delete HTMLC[k];return}
   el.outerHTML=html}
 document.addEventListener('focusout',()=>setTimeout(()=>{for(const k of [...DIRTY]){const el=$('#w-'+k);if(el&&!el.contains(document.activeElement)){DIRTY.delete(k);renderOne(k)}}},50));
-const SIDE=[['home','Übersicht',null],['cal','Termine','kalender'],['check','Aufgaben','aufgaben'],['wallet','Finanzen','budget'],['receipt','Rechnungen','rechnungen'],['pot','Rezepte','kochen'],['cart','Einkauf','einkauf'],['spark','Routinen','routinen'],['shield','Versicherungen','versicherungen'],['clock','Fristen','fristen'],['car','Fahrtenbuch','@fahrtenbuch']];
+const SIDE=[['home','Übersicht',null],['bolt','Zuhause','zuhause'],['cal','Termine','kalender'],['check','Aufgaben','aufgaben'],['wallet','Finanzen','budget'],['receipt','Rechnungen','rechnungen'],['pot','Rezepte','kochen'],['cart','Einkauf','einkauf'],['spark','Routinen','routinen'],['shield','Versicherungen','versicherungen'],['clock','Fristen','fristen'],['car','Fahrtenbuch','@fahrtenbuch']];
 function renderSide(){const dark=document.documentElement.dataset.theme==='dark',ed=document.body.classList.contains('editing');
   $('#side').innerHTML=`<div class="logo">L</div>${SIDE.map(([i,l,w],n)=>`<button class="${n===0?'on':''}" data-act="goto" data-w="${w||''}" title="${l}" aria-label="${l}">${ic(i)}</button>`).join('')}<div class="sp"></div><button data-act="conn" title="Verbindungen" aria-label="Verbindungen">${ic('link')}</button><button class="${ed?'on':''}" data-act="editMode" title="Widgets anpassen" aria-label="Widgets anpassen">${ic('grid')}</button><button data-act="theme" title="Hell/Dunkel" aria-label="Hell oder dunkel">${ic(dark?'sun':'moon')}</button><button data-act="settings" title="Einstellungen" aria-label="Einstellungen">${ic('gear')}</button>`}
 let WX=null;
@@ -1536,6 +1561,85 @@ async function fbDemo(){const c=fbCfg();const v={id:uid(),plate:'KC-LO 2026',nam
   let prev='GENESIS';for(const e of fbRaw()){e.prev=prev;e.hash=await fbHash(e);prev=e.hash}
   const t=fbRaw()[3];await fbAppend({...t,id:undefined,nr:undefined,prev:undefined,hash:undefined,createdAt:undefined,partner:'Müller Bau GmbH & Co. KG',corr:t.id,reason:'Firmenname vollständig'});save()}
 
+/* ---------- Zuhause: Apple Home & Apple Music über Kurzbefehle ---------- */
+// Jede Kachel startet einen Kurzbefehl „LO <Name>“. Eingaben: an/aus, auf/zu, Temperatur.
+const HK={szene:['Szene','spark',null],licht:['Licht','sun',['an','aus']],steckdose:['Steckdose','bolt',['an','aus']],rollladen:['Rollladen','grid',['auf','zu']],schloss:['Schloss','shield',['zu','auf']],heizung:['Heizung','cloud',null],musik:['Musik','heart',null]};
+const HK_DEF=()=>({tiles:[
+  {id:uid(),kind:'szene',name:'Guten Morgen',room:'',sc:'LO Guten Morgen',morning:true},
+  {id:uid(),kind:'szene',name:'Ich gehe',room:'',sc:'LO Ich gehe'},
+  {id:uid(),kind:'szene',name:'Gute Nacht',room:'',sc:'LO Gute Nacht'},
+  {id:uid(),kind:'licht',name:'Licht',room:'Wohnzimmer',sc:'LO Licht Wohnzimmer'},
+  {id:uid(),kind:'heizung',name:'Heizung',room:'Wohnzimmer',sc:'LO Heizung Wohnzimmer',temps:[18,20,22]},
+  {id:uid(),kind:'steckdose',name:'Kaffeemaschine',room:'Küche',sc:'LO Kaffeemaschine'},
+  {id:uid(),kind:'rollladen',name:'Rollläden',room:'Wohnzimmer',sc:'LO Rollläden'},
+  {id:uid(),kind:'schloss',name:'Haustür',room:'Flur',sc:'LO Haustür'},
+  {id:uid(),kind:'musik',name:'Chill',room:'Wohnzimmer',sc:'LO Musik Chill'},
+  {id:uid(),kind:'musik',name:'Morgen-Mix',room:'Küche',sc:'LO Musik Morgen'}],
+  ctrl:'LO Musik Steuerung',state:{}});
+const hkCfg=()=>{if(!S.settings.smart)S.settings.smart=HK_DEF();return S.settings.smart};
+const hkStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function hkRun(sc,input,label){
+  // Im Browser-Tab kommt man per x-success zurück; in der Home-Bildschirm-App öffnet iOS Links in Safari, dort also ohne Rücksprung.
+  const q=new URLSearchParams({name:sc});if(input!=null&&input!==''){q.set('input','text');q.set('text',String(input))}
+  let url;if(hkStandalone())url='shortcuts://run-shortcut?'+q;else{const back=location.href.split('#')[0];q.set('x-success',back+'#home-ok:'+encodeURIComponent(label||sc));q.set('x-error',back+'#home-err:'+encodeURIComponent(label||sc));url='shortcuts://x-callback-url/run-shortcut?'+q}
+  UI.hkLast={sc,at:Date.now()};window.__hkUrl=url;if(!window.__hkDry)location.href=url;
+  setTimeout(()=>{if(document.visibilityState==='visible'&&UI.hkLast&&Date.now()-UI.hkLast.at<1600)toast('Kurzbefehle-App nicht erreichbar – nur auf iPhone, iPad oder Mac')},1500)}
+function hkSet(t,val){const c=hkCfg();c.state[t.id]={v:val,at:new Date().toISOString()};save();renderOne('zuhause')}
+const hkState=t=>(hkCfg().state||{})[t.id];
+function hkAgo(s){if(!s)return'';const d=new Date(s.at);return daysUntil(iso(d))===0?hm(d):relDay(iso(d))}
+W.zuhause={name:'Zuhause',render(k){
+  const c=hkCfg(),T=c.tiles,sc=T.filter(t=>t.kind==='szene'),dev=T.filter(t=>!['szene','musik'].includes(t.kind)),mus=T.filter(t=>t.kind==='musik');
+  const tile=t=>{const [kl,icn,opts]=HK[t.kind],s=hkState(t);
+    if(t.kind==='heizung'){const v=s?s.v:null;return `<div class="hkt ${v?'on':''}"><div class="hkh"><span class="hki">${ic(icn)}</span><div class="main"><div class="tt">${esc(t.name)}</div><div class="sub">${esc(t.room||kl)}${v?' · Ziel '+v+' °C':''}</div></div></div><div class="hkb">${(t.temps||[18,20,22]).map(x=>`<button class="chip ${String(v)===String(x)?'on':''}" data-act="hkTemp" data-id="${t.id}" data-v="${x}">${x}°</button>`).join('')}</div></div>`}
+    if(opts&&t.kind!=='licht'&&t.kind!=='steckdose'){const v=s?s.v:null;return `<div class="hkt ${v===opts[0]&&t.kind!=='schloss'||v==='auf'&&t.kind==='schloss'?'on':''}"><div class="hkh"><span class="hki">${ic(icn)}</span><div class="main"><div class="tt">${esc(t.name)}</div><div class="sub">${esc(t.room||kl)}${s?` · ${esc(s.v)} ${hkAgo(s)}`:''}</div></div></div><div class="hkb">${opts.map(o=>`<button class="chip ${v===o?'on':''}" data-act="hkSend" data-id="${t.id}" data-v="${o}">${t.kind==='schloss'?(o==='auf'?'🔓 auf':'🔒 zu'):o}</button>`).join('')}</div></div>`}
+    const on=s&&s.v==='an';return `<button class="hkt tog ${on?'on':''}" data-act="hkToggle" data-id="${t.id}"><div class="hkh"><span class="hki">${ic(icn)}</span><div class="main"><div class="tt">${esc(t.name)}</div><div class="sub">${esc(t.room||kl)}</div></div></div><div class="hks">${s?(on?'An':'Aus')+' · '+hkAgo(s):'Tippen zum Schalten'}</div></button>`};
+  const sub=`${dev.length} Geräte · ${sc.length} Szenen${mus.length?' · Musik':''}`;
+  return `<div class="ch"><div class="ti"><h3>Zuhause</h3><div class="st">${sub}</div></div><button class="rb" data-act="hkSetup" title="Zuhause einrichten">${ic('gear')}</button><div class="edit-ctl"><button class="rb" data-act="moveW" data-k="${k}" data-v="-1">${ic('left')}</button><button class="rb" data-act="moveW" data-k="${k}" data-v="1">${ic('right')}</button><button class="rb" data-act="hideW" data-k="${k}">${ic('eyeoff')}</button></div></div>
+  ${sc.length?`<div class="hkscn">${sc.map(t=>`<button class="hkscb" data-act="hkScene" data-id="${t.id}">${ic('spark')}<span>${esc(t.name)}</span>${hkState(t)?`<small>${hkAgo(hkState(t))}</small>`:''}</button>`).join('')}</div>`:''}
+  ${dev.length?`<div class="hkgrid">${dev.map(tile).join('')}</div>`:''}
+  ${mus.length?`<div class="grp">Musik</div><div class="hkmus"><div class="hkpl">${mus.map(t=>`<button class="hkplb ${hkState(t)&&c.lastMusic===t.id?'on':''}" data-act="hkMusic" data-id="${t.id}"><span class="hkcov" style="--h:${(t.name.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0)*37)%360}">${ic('heart')}</span><span class="main"><span class="tt">${esc(t.name)}</span><span class="sub">${esc(t.room||'')}</span></span></button>`).join('')}</div>
+   <div class="hkctl">${[['leiser','−','Leiser'],['zurueck','⏮','Zurück'],['pause','⏯','Wiedergabe / Pause'],['weiter','⏭','Weiter'],['lauter','+','Lauter']].map(([v,s,l])=>`<button class="hkcb ${v==='pause'?'main':''}" data-act="hkCtl" data-v="${v}" title="${l}" aria-label="${l}">${s}</button>`).join('')}</div></div>`:''}
+  ${!T.length?'<div class="empty">Noch nichts eingerichtet.<br><button class="btn small" style="margin-top:8px" data-act="hkSetup">Zuhause einrichten</button></div>':''}`}};
+Object.assign(A,{
+ hkScene(d){const t=hkCfg().tiles.find(x=>x.id===d.id);if(!t)return;hkSet(t,'ausgeführt');hkRun(t.sc,null,t.name)},
+ hkToggle(d){const t=hkCfg().tiles.find(x=>x.id===d.id);if(!t)return;const s=hkState(t),v=s&&s.v==='an'?'aus':'an';hkSet(t,v);hkRun(t.sc,v,`${t.name} ${v}`)},
+ hkSend(d){const t=hkCfg().tiles.find(x=>x.id===d.id);if(!t)return;
+  if(t.kind==='schloss'&&d.v==='auf'&&!UI.hkConfirm){UI.hkConfirm=t.id;openModal(`<h2>${esc(t.name)} aufschließen?</h2><p class="muted">Die Tür wird über deinen Kurzbefehl entriegelt. iOS fragt dabei meist noch einmal nach.</p><div class="mfoot"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn" data-act="hkUnlock">Aufschließen</button></div>`,{noFocus:true});return}
+  UI.hkConfirm=null;hkSet(t,d.v);hkRun(t.sc,d.v,`${t.name} ${d.v}`)},
+ hkUnlock(){const id=UI.hkConfirm;closeModal();A.hkSend({id,v:'auf'});UI.hkConfirm=null},
+ hkTemp(d){const t=hkCfg().tiles.find(x=>x.id===d.id);if(!t)return;hkSet(t,d.v);hkRun(t.sc,d.v,`${t.name} ${d.v}°`)},
+ hkMusic(d){const c=hkCfg(),t=c.tiles.find(x=>x.id===d.id);if(!t)return;c.lastMusic=t.id;hkSet(t,'läuft');hkRun(t.sc,null,t.name)},
+ hkCtl(d){hkRun(hkCfg().ctrl||'LO Musik Steuerung',d.v,'Musik '+d.v)},
+ hkSetup(){const c=hkCfg();UI.hkEdit=null;
+  openModal(`<h2>Zuhause einrichten</h2><p class="small muted">Jede Kachel startet einen Kurzbefehl mit genau diesem Namen. Wie du die Kurzbefehle anlegst, steht unter „Anleitung“.</p>
+  <div>${c.tiles.map(t=>`<div class="row"><span class="ico" style="width:32px;height:32px;background:var(--card2);color:var(--ink)">${ic(HK[t.kind][1])}</span><div class="main" data-act="hkEditTile" data-id="${t.id}" style="cursor:pointer"><div class="tt">${esc(t.name)}${t.room?' · '+esc(t.room):''}</div><div class="sub">${HK[t.kind][0]} · Kurzbefehl „${esc(t.sc)}“${HK[t.kind][2]?' · Eingabe: '+HK[t.kind][2].join(' / '):t.kind==='heizung'?' · Eingabe: '+(t.temps||[]).join(' / '):''}</div></div><button class="rmv muted" data-act="hkDelTile" data-id="${t.id}" aria-label="Entfernen">${ic('trash')}</button></div>`).join('')||'<div class="empty">Keine Kacheln</div>'}</div>
+  <div class="field" style="margin-top:12px"><label for="hk-ctrl">Kurzbefehl für Musik-Steuerung (Eingabe: pause / weiter / zurueck / lauter / leiser)</label><input id="hk-ctrl" value="${esc(c.ctrl||'LO Musik Steuerung')}"></div>
+  <div class="mfoot" style="flex-wrap:wrap"><button class="btn ghost" data-act="hkGuide">Anleitung</button><button class="btn ghost" data-act="hkReset">Beispiele laden</button><button class="btn ghost" data-act="hkNewTile">${ic('plus')} Kachel</button><button class="btn" data-act="hkSaveCtl">Fertig</button></div>`,{noFocus:true})},
+ hkSaveCtl(){const v=$('#hk-ctrl');if(v)hkCfg().ctrl=v.value.trim()||'LO Musik Steuerung';closeModal();render()},
+ hkReset(){const s=hkCfg().state;S.settings.smart={...HK_DEF(),state:s};render();A.hkSetup()},
+ hkDelTile(d){const c=hkCfg(),i=c.tiles.findIndex(x=>x.id===d.id);if(i<0)return;const t=c.tiles.splice(i,1)[0];render();A.hkSetup();UI.lastDeleted={kind:'hkTile',item:t,idx:i};toastUndo(`„${t.name}“ entfernt`)},
+ hkNewTile(){A.hkEditTile({})},
+ hkEditTile(d){const c=hkCfg(),t=c.tiles.find(x=>x.id===d.id);UI.hkEdit=t?t.id:null;const e=t||{kind:'licht',name:'',room:''};
+  form(t?'Kachel bearbeiten':'Neue Kachel',[[{k:'kind',l:'Art',t:'select',o:Object.values(HK).map(x=>x[0]),v:HK[e.kind][0]},{k:'room',l:'Raum',v:e.room||'',ph:'z. B. Wohnzimmer'}],{k:'name',l:'Name',v:e.name,req:1,ph:'z. B. Stehlampe, Chill-Playlist'},{k:'sc',l:'Name des Kurzbefehls',v:e.sc||'',ph:'leer = „LO “ + Name (+ Raum)'},{k:'temps',l:'Nur Heizung: Temperaturen',v:(e.temps||[18,20,22]).join(', ')},{k:'morning',l:'In der Morgen-Übersicht anbieten',t:'select',o:['nein','ja'],v:e.morning?'ja':'nein'}],x=>{
+   const kind=Object.keys(HK).find(k=>HK[k][0]===x.kind)||'licht';const name=x.name.trim(),room=x.room.trim();
+   const o=t||{id:uid()};Object.assign(o,{kind,name,room,sc:x.sc.trim()||('LO '+name+(room&&kind!=='szene'&&!name.includes(room)?' '+room:'')),temps:kind==='heizung'?String(x.temps).split(/[^\d.,]+/).filter(Boolean).map(v=>+v.replace(',','.')).filter(v=>v>=5&&v<=30).slice(0,5):undefined,morning:x.morning==='ja'});
+   if(!t)c.tiles.push(o);setTimeout(()=>A.hkSetup(),0)})},
+ hkGuide(){openModal(`<h2>Kurzbefehle anlegen</h2><p class="small muted">Einmalig in der Kurzbefehle-App auf iPhone oder iPad (synchronisiert über iCloud auch auf den Mac). Der Name muss genau so heißen wie in Life OS angezeigt.</p>
+  <div class="grp">Szene (z. B. „LO Guten Morgen“)</div><p class="small">Neuer Kurzbefehl → Aktion <b>„Zuhause steuern“</b> → Szene wählen → oben Namen eintragen → Fertig.</p>
+  <div class="grp">Licht / Steckdose (Eingabe „an“ oder „aus“)</div><p class="small">Aktion <b>„Wenn“</b>: <i>Kurzbefehl-Eingabe</i> ist <i>an</i> → darin „Zuhause steuern“ → Gerät einschalten. Im <b>Sonst</b>-Zweig: „Zuhause steuern“ → ausschalten.</p>
+  <div class="grp">Rollladen (auf / zu) · Schloss (auf / zu)</div><p class="small">Genauso mit „Wenn … ist auf“ / Sonst. Schlösser fragt iOS aus Sicherheitsgründen meist noch einmal.</p>
+  <div class="grp">Heizung (Eingabe z. B. „21“)</div><p class="small">Für jede Temperatur der Kachel ein „Wenn Kurzbefehl-Eingabe ist 21“ → „Zuhause steuern“ → Thermostat → Zieltemperatur 21 °C.</p>
+  <div class="grp">Musik-Playlist (z. B. „LO Musik Chill“)</div><p class="small">Aktionen <b>„Wiedergabeziel festlegen“</b> → HomePod/Raum wählen, dann <b>„Musik wiedergeben“</b> → Playlist aus Apple Music wählen, optional „Zufällig“ an.</p>
+  <div class="grp">Musik-Steuerung („${esc(hkCfg().ctrl||'LO Musik Steuerung')}“)</div><p class="small">„Wenn Eingabe ist pause“ → <b>„Wiedergabe/Pause“</b>, „weiter“ → <b>„Zum nächsten Titel springen“</b>, „zurueck“ → <b>„Zum vorherigen Titel springen“</b>, „lauter“/„leiser“ → <b>„Lautstärke festlegen“</b> (z. B. 60 % / 30 %). Bei jeder Aktion den HomePod als Gerät wählen.</p>
+  <p class="small muted">Tipp: In den Einstellungen des Kurzbefehls „Bei Ausführung anzeigen“ ausschalten, dann läuft er im Hintergrund. In der Home-Bildschirm-App geht es danach oben links über „◀“ zurück zu Life OS.</p>
+  <div class="mfoot"><button class="btn" data-act="hkSetup">Zurück</button></div>`,{noFocus:true})}
+});
+{const u=A.undo;A.undo=function(d,el){const x=UI.lastDeleted;if(x&&x.kind==='hkTile'){hkCfg().tiles.splice(Math.min(x.idx,hkCfg().tiles.length),0,x.item);UI.lastDeleted=null;render();if($('#scrim').classList.contains('open'))A.hkSetup();toast('Wiederhergestellt');return}return u(d,el)}}
+// Rückmeldung aus der Kurzbefehle-App (x-success / x-error)
+function hkHash(){const h=location.hash;if(/^#home-(ok|err):/.test(h)){const ok=h.startsWith('#home-ok'),l=decodeURIComponent(h.split(':').slice(1).join(':'));history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast(ok?`✓ ${l}`:`Kurzbefehl „${l}“ fehlgeschlagen – Name prüfen`),500)}}
+hkHash();addEventListener('hashchange',hkHash);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&UI.hkLast)UI.hkLast.at=0});
+
 /* ---------- Morgen-Übersicht (öffnet sich einmal pro Tag automatisch) ---------- */
 function morningHTML(){
   const D=reportData(),n=D.n,s=S.settings,mp=s.morningPopup||{};
@@ -1555,6 +1659,7 @@ function morningHTML(){
   const free=S.tasks.some(x=>!x.done&&x.due&&x.due<=today()&&!(x.planned&&x.planned.day===today()));
   return `<div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h2 style="margin:0">Guten Morgen${s.name?', '+esc(s.name):''}</h2><div class="muted small" style="margin-top:4px">${n.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}${wx?' · '+wx:''}</div></div><button class="rb" data-act="close" aria-label="Schließen">✕</button></div>
   <div class="small" style="margin-top:12px">${evs.length?`${evs.length} Termin${evs.length>1?'e':''}`:'Keine Termine'} · ${tk.length} Aufgabe${tk.length===1?'':'n'}${due?' · etwas ist fällig':''}</div>
+  ${(()=>{const sc=(typeof hkCfg==='function'?hkCfg().tiles:[]).filter(t=>t.morning);return sc.length?`<div class="chips" style="margin-top:14px">${sc.map(t=>`<button class="chip" data-act="${t.kind==='szene'?'hkScene':t.kind==='musik'?'hkMusic':'hkToggle'}" data-id="${t.id}">${ic(t.kind==='musik'?'heart':'spark')} ${esc(t.name)}</button>`).join('')}</div>`:''})()}
   ${sec('Termine heute',ev)}${sec('Aufgaben',tasks)}${sec('Heute im Blick',due)}
   ${!evs.length&&!tk.length&&!due?'<p class="muted" style="margin-top:16px">Heute steht nichts an. Genieß den Tag.</p>':''}
   <div class="mfoot stick">
@@ -1678,7 +1783,7 @@ async function geocode(city){try{const r=await fetch(`https://geocoding-api.open
 /* ---------- Boot ---------- */
 renderStatic();applyTheme();render();introHeader();loadWeather();
 if(CLOUD)startCloud();
-$('.foot').textContent=CLOUD?'Life OS · v1.3 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.3 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
+$('.foot').textContent=CLOUD?'Life OS · v1.4 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.4 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
 if(location.hash==='#morgen'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(!(CLOUD&&!USER))showMorning();else UI.morningAfterLogin=true},700)}
 else if(/^#w-/.test(location.hash)){const w=location.hash.slice(3);setTimeout(()=>flash(w),400);history.replaceState(null,'',location.pathname+location.search)}
 renderNight();
