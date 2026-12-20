@@ -418,6 +418,31 @@ body.paged .hrow.stuck{visibility:hidden}
 .hkcb.main{background:var(--black);color:#fff;width:48px;height:48px}[data-theme=dark] .hkcb.main{background:#fff;color:#111}
 @media (hover:hover){.hkcb:hover{background:var(--card2)}.hkcb.main:hover{background:var(--black)}}
 .hknames{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Einsatz-Alarm */
+#alarm{position:fixed;inset:0;z-index:80;background:radial-gradient(120% 90% at 50% 0%,#c4161c 0%,#7a0b0f 55%,#2a0405 100%);color:#fff;overflow:auto;padding:max(18px,env(safe-area-inset-top)) 22px 22px;animation:alin .35s var(--ease,ease)}
+#alarm[hidden]{display:none}
+#alarm::before{content:"";position:fixed;inset:0;pointer-events:none;border:6px solid #ff3b30;animation:alpulse 1.2s ease-in-out infinite}
+@keyframes alpulse{50%{border-color:rgba(255,59,48,.15)}}@keyframes alin{from{opacity:0;transform:scale(1.02)}}
+.alin{max-width:1300px;margin:0 auto;display:flex;flex-direction:column;gap:10px;min-height:100%}
+.altop{display:flex;align-items:center;gap:12px}
+.altag{font:700 13px var(--mono);letter-spacing:.2em;background:#fff;color:#c4161c;padding:6px 12px;border-radius:999px;animation:alblink 1s steps(2) infinite}@keyframes alblink{50%{opacity:.55}}
+.alclk{font:600 18px var(--disp);font-variant-numeric:tabular-nums;opacity:.9}.alunit{font-weight:600;opacity:.85}
+.alkw{font:800 clamp(64px,11vw,150px)/.95 var(--disp);letter-spacing:-.04em}
+.alkurz{font:600 clamp(24px,3.4vw,40px)/1.1 var(--disp);opacity:.95}
+.algrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:8px;flex:1}
+.aladdr{font:700 clamp(26px,3.6vw,44px)/1.1 var(--disp);margin-bottom:10px}
+.altext{font-size:clamp(16px,1.7vw,20px);line-height:1.45;background:rgba(0,0,0,.22);border-radius:18px;padding:14px 16px;max-height:34vh;overflow:auto}
+.almap{width:100%;height:100%;min-height:300px;border:0;border-radius:22px;background:#3a0a0c;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.alact{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.albtn{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.albtn.main{background:#fff;color:#a10f14;border-color:#fff}.albtn.ok{background:#1f8f4e;border-color:#1f8f4e}
+.alst{margin-top:10px;opacity:.9;font-size:15px}
+#albar{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:79;background:#c4161c;color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;display:flex;gap:8px;align-items:center;box-shadow:0 12px 30px -10px rgba(196,22,28,.7);max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#albar[hidden]{display:none}
+.aldot{width:10px;height:10px;border-radius:50%;background:#fff;animation:alblink 1s steps(2) infinite;flex:none}
+body.alarming #night{display:none!important}
+@media (max-width:820px){.algrid{grid-template-columns:1fr}.almap{min-height:220px}}
 </style>
 </head>
 <body>
@@ -433,6 +458,8 @@ body.paged .hrow.stuck{visibility:hidden}
 </div>
 <script src="config.js"></script>
 <section class="page" id="page" hidden></section>
+<div id="alarm" hidden role="alertdialog" aria-label="Einsatz-Alarm"></div>
+<button id="albar" hidden data-act="alOpen"></button>
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 <div id="night" hidden data-act="wake"></div>
@@ -560,9 +587,9 @@ function seed(){
   };
 }
 
-function emptyState(){const s=seed();for(const k of ['events','tasks','tx','subs','bills','shopping','notes','health','insurances','deadlines','trips'])s[k]=[];s.routines.forEach(r=>r.days=[]);s.water.count=0;return s}
+function emptyState(){const s=seed();for(const k of ['events','tasks','tx','subs','bills','shopping','notes','health','insurances','deadlines','trips','alarms'])s[k]=[];s.routines.forEach(r=>r.days=[]);s.water.count=0;return s}
 if(!S||!S.widgets) S=CLOUD?emptyState():seed();
-function migrate(){['events','tasks','tx','subs','bills','shopping','routines','recipes','notes','health','insurances','deadlines','trips'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});if(!S.settings.night)S.settings.night={on:true,from:'22:00',to:'06:30'};if(S.settings&&S.settings.city==='Berlin'&&+S.settings.lat===52.52&&!S.settings.cityChosen)Object.assign(S.settings,{city:'Kronach',lat:50.2412,lon:11.3280,cityChosen:true});const o=S.widgets.order;if(o.includes('finanzen')||!o.includes('budget')){S.widgets.order=[...ORDER];S.widgets.hidden=S.widgets.hidden.filter(k=>META[k])}
+function migrate(){['events','tasks','tx','subs','bills','shopping','routines','recipes','notes','health','insurances','deadlines','trips','alarms'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});if(!S.settings.night)S.settings.night={on:true,from:'22:00',to:'06:30'};if(S.settings&&S.settings.city==='Berlin'&&+S.settings.lat===52.52&&!S.settings.cityChosen)Object.assign(S.settings,{city:'Kronach',lat:50.2412,lon:11.3280,cityChosen:true});const o=S.widgets.order;if(o.includes('finanzen')||!o.includes('budget')){S.widgets.order=[...ORDER];S.widgets.hidden=S.widgets.hidden.filter(k=>META[k])}
   ORDER.forEach(k=>{if(!S.widgets.order.includes(k)){if(k==='zuhause')S.widgets.order.splice(Math.min(2,S.widgets.order.length),0,k);else S.widgets.order.push(k)}});S.widgets.order=S.widgets.order.filter(k=>META[k])}
 migrate();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(CLOUD)schedulePush()}
@@ -717,7 +744,7 @@ const HTMLC={};
 function renderWidgets(){const want=S.widgets.order.filter(k=>W[k]&&!S.widgets.hidden.includes(k)),have=[...document.querySelectorAll('#grid > .card')].map(e=>e.id.slice(2));
   if(want.join()!==have.join()){renderGrid();return}
   for(const k of want){const h=card(k);if(HTMLC[k]!==h){HTMLC[k]=h;renderOne(k,h)}}}
-function render(){save();renderHeader();renderWidgets()}
+function render(){save();renderHeader();renderWidgets();if(typeof renderAlarm==='function')renderAlarm()}
 
 function delUndo(arr,id,name){const i=S[arr].findIndex(x=>x.id===id);if(i<0)return;const item=S[arr][i];S[arr].splice(i,1);UI.lastDeleted={arr,item,idx:i};render();toastUndo(`„${name(item)}“ gelöscht`)}
 function txRow(t,sz){return `<div class="row" style="padding:7px 0"><div class="main"><div class="tt" style="font-size:14px">${esc(t.desc||t.cat)}</div><div class="sub">${esc(t.cat)} · ${relDay(t.date)}${t.src==='csv'?' · CSV':''}</div></div><span class="val" style="font-size:14px${t.type==='in'?';color:var(--ok)':''}">${t.type==='in'?'+':'−'}${eur(t.amount)}</span><button class="muted rmv" data-act="delTx" data-id="${t.id}" aria-label="Buchung löschen" title="Löschen">${ic('trash')}</button></div>`}
@@ -826,7 +853,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.ke
 document.addEventListener('change',e=>{if(e.target.id==='importIn'&&e.target.files[0]){e.target.files[0].text().then(t=>{try{const d=JSON.parse(t);if(!d.widgets)throw 0;S=d;migrate();closeModal();applyTheme();render();loadWeather();toast('Import erfolgreich')}catch(_){toast('Ungültige Datei')}})}});
 
 /* ---------- Cloud-Sync (Supabase) ---------- */
-const KIND={events:'event',tasks:'task',tx:'tx',subs:'sub',bills:'bill',shopping:'shop',routines:'routine',recipes:'recipe',notes:'note',health:'health',insurances:'ins',deadlines:'frist',trips:'fahrt'};
+const KIND={events:'event',tasks:'task',tx:'tx',subs:'sub',bills:'bill',shopping:'shop',routines:'routine',recipes:'recipe',notes:'note',health:'health',insurances:'ins',deadlines:'frist',trips:'fahrt',alarms:'alarm'};
 const COLL=Object.fromEntries(Object.entries(KIND).map(([c,k])=>[k,c]));
 const SKEY='lifeos.cloud.synced',SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.103.0';
 let sb=null,USER=null,SYNCED={},pushTimer=null,pullTimer=null,pushing=null;
@@ -887,7 +914,7 @@ async function pullNow(){
   softRender();
   schedulePush();
 }
-function softRender(){renderHeader();if(document.querySelector('#grid input:focus,#grid textarea:focus,#grid select:focus')){const want=S.widgets.order.filter(k=>W[k]&&!S.widgets.hidden.includes(k));want.forEach(k=>{const h=card(k);if(HTMLC[k]!==h)renderOne(k,h)});return}renderWidgets()}
+function softRender(){if(typeof renderAlarm==='function')renderAlarm();renderHeader();if(document.querySelector('#grid input:focus,#grid textarea:focus,#grid select:focus')){const want=S.widgets.order.filter(k=>W[k]&&!S.widgets.hidden.includes(k));want.forEach(k=>{const h=card(k);if(HTMLC[k]!==h)renderOne(k,h)});return}renderWidgets()}
 async function callFn(name,body={action:'sync'}){
   if(!sb)throw new Error('Nicht verbunden');
   const {data,error}=await sb.functions.invoke(name,{body});
@@ -949,6 +976,8 @@ Object.assign(A,{
   <div class="small muted" style="margin-bottom:6px">${pushStateText()}</div>
   <div class="mfoot" style="justify-content:flex-start;margin-top:0"><button class="btn small" data-act="pushOn">Auf diesem Gerät aktivieren</button><button class="btn small ghost" data-act="pushTest">Test senden</button></div>
   ${[['dep','15 Min vor der Abfahrt (mit Regen-Hinweis)'],['bills','Rechnungen am Vortag und Fälligkeitstag'],['subs','Abo-Abbuchung am Vortag'],['muell','Müllabfuhr am Vorabend (18 Uhr)'],['morning','Morgenübersicht (ab 7 Uhr)'],['ins','Kündigungsfristen von Versicherungen (60/30/7 Tage vorher)'],['frist','Fristen (TÜV, Ausweis, Garantien …) – so viele Tage vorher, wie bei der Frist eingestellt']].map(([k,l])=>`<label class="row" style="padding:6px 0;cursor:pointer"><input type="checkbox" class="c-push" value="${k}" ${(s.push||{})[k]===false?'':'checked'}>${l}</label>`).join('')}
+  <div class="grp">Feuerwehr-Alarm</div>
+  <div class="row"><span class="ico">${ic('alert')}</span><div class="main"><div class="tt">aPager PRO → Alarmfenster</div><div class="sub" style="white-space:normal">${s.alarmKey?'Eingerichtet'+((S.alarms||[]).length?' · letzter Alarm '+relDay(iso(new Date(S.alarms.map(a=>a.at).sort().pop()))):''):'Noch nicht eingerichtet'}</div></div><button class="btn small" data-act="alarmSetup">${s.alarmKey?'Einstellungen':'Einrichten'}</button></div>
   <div class="grp">Aufgaben</div>
   <label class="row" style="padding:7px 0;cursor:pointer"><input type="checkbox" id="c-rempush" ${s.remPushNew!==false?'checked':''}>Neue Aufgaben aus Life OS auch in Apple Erinnerungen anlegen</label>${STATUS.mstodo?`<label class="row" style="padding:7px 0;cursor:pointer"><input type="checkbox" id="c-mspush" ${s.msPushNew!==false?'checked':''}>Neue Aufgaben aus Life OS auch in Microsoft To Do anlegen</label>`:''}
   <div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button><button class="btn" data-act="saveConn">Speichern</button></div>`)},
@@ -1666,6 +1695,62 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 document.addEventListener('change',e=>{if(e.target.id==='hkBackCb'){hkCfg().back=e.target.checked;save();toast(e.target.checked?'Rücksprung an':'Rücksprung aus')}});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.hkc!=null){hkCtlNames()[e.target.dataset.hkc]=e.target.value.trim();save();renderOne('zuhause')}});
 
+/* ---------- Feuerwehr-Alarm (aPager PRO → Kurzbefehl/Webhook → Life OS) ---------- */
+const alCfg=()=>{S.settings.alarm=S.settings.alarm||{push:true,sound:true,minutes:60};return S.settings.alarm};
+const alUrl=()=>CLOUD&&S.settings.alarmKey?`${window.LIFEOS_CONFIG.supabaseUrl.replace(/\/$/,'')}/functions/v1/alarm?key=${S.settings.alarmKey}`:'';
+function alActive(){const L=(S.alarms||[]).filter(a=>!a.ack&&a.at&&Date.now()-Date.parse(a.at)<(alCfg().minutes||60)*60000).sort((a,b)=>a.at<b.at?1:-1);return L[0]||null}
+function alClock(a){const s=Math.max(0,Math.floor((Date.now()-Date.parse(a.at))/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+let AL_SEEN=new Set(JSON.parse(localStorage.getItem('lifeos.alseen')||'[]'));
+function alTone(){if(alCfg().sound===false)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=UI.alCtx||(UI.alCtx=new C());ctx.resume&&ctx.resume();const t0=ctx.currentTime;
+  for(let i=0;i<6;i++){const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=i%2?660:880;g.gain.setValueAtTime(0.0001,t0+i*.45);g.gain.exponentialRampToValueAtTime(.25,t0+i*.45+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+i*.45+.4);o.connect(g).connect(ctx.destination);o.start(t0+i*.45);o.stop(t0+i*.45+.42)}}catch(_){}}
+function renderAlarm(){const el=$('#alarm');if(!el)return;const a=alActive();
+  if(!a){el.hidden=true;$('#albar').hidden=true;document.body.classList.remove('alarming');return}
+  if(!AL_SEEN.has(a.id)){AL_SEEN.add(a.id);try{localStorage.setItem('lifeos.alseen',JSON.stringify([...AL_SEEN].slice(-50)))}catch(_){}UI.alMin=false;alTone();if(navigator.vibrate)navigator.vibrate([400,200,400]);if(typeof wakeOn==='function')wakeOn()}
+  document.body.classList.add('alarming');
+  const bar=$('#albar');bar.hidden=!UI.alMin;bar.innerHTML=`<span class="aldot"></span><b>EINSATZ ${esc(a.keyword||'')}</b> ${esc(a.kurz||'')} · ${esc(a.address||'')} <span class="alclk">seit ${alClock(a)}</span>`;
+  el.hidden=!!UI.alMin;if(UI.alMin)return;
+  const map=a.lat!=null?`<iframe class="almap" title="Karte Einsatzort" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${a.lon-.006},${a.lat-.0035},${+a.lon+.006},${+a.lat+.0035}&layer=mapnik&marker=${a.lat},${a.lon}"></iframe>`:'';
+  const dest=a.lat!=null?`https://maps.apple.com/?daddr=${a.lat},${a.lon}&dirflg=d`:a.address?mapsUrl(a.address):'';
+  const st=alCfg().station;const key=a.id+'|'+(a.text||'').length+'|'+(a.lat||'')+'|'+(UI.alMin?1:0);
+  if(el.dataset.k===key){const c=el.querySelector('.alclk');if(c)c.textContent='seit '+alClock(a);const s=el.querySelector('.alst');if(s&&UI.alSt)s.textContent=UI.alSt;return}
+  el.dataset.k=key;
+  el.innerHTML=`<div class="alin"><div class="altop"><span class="altag">${a.test?'PROBEALARM':'EINSATZ'}</span><span class="alclk">seit ${alClock(a)}</span><span style="flex:1"></span><span class="alunit">${esc(a.unit||'')}</span></div>
+   <div class="alkw">${esc(a.keyword||a.title||'Alarm')}</div>${a.kurz?`<div class="alkurz">${esc(a.kurz)}</div>`:''}
+   <div class="algrid"><div><div class="aladdr">${a.address?esc(a.address):'<span style="opacity:.6">Adresse nicht erkannt – siehe Alarmtext</span>'}</div>
+    <div class="altext">${esc(a.text||'').replace(/\n/g,'<br>')||'<span style="opacity:.6">Nur Stichwort übermittelt – Details in aPager PRO.</span>'}</div>
+    <div class="alact">${dest?`<a class="albtn main" href="${dest}" target="_blank" rel="noopener">${ic('map')} Einsatzort</a>`:''}${st?`<a class="albtn" href="${mapsUrl(st)}" target="_blank" rel="noopener">🚒 Gerätehaus</a>`:''}<button class="albtn" data-act="alMin">Minimieren</button><button class="albtn ok" data-act="alAck">${ic('check')} Quittieren</button></div>
+    ${st?`<div class="alst small">${esc(UI.alSt||'')}</div>`:''}</div>${map}</div></div>`;
+  if(st&&CLOUD&&USER&&!UI.alStFor){UI.alStFor=a.id;callFn('route-time',{action:'compute',to:st}).then(r=>{UI.alSt=`Zum Gerätehaus ca. ${r.minutes} Min (${String(r.km).replace('.',',')} km)`;el.dataset.k='';renderAlarm()}).catch(()=>{})}}
+Object.assign(A,{
+ alMin(){UI.alMin=true;renderAlarm()},
+ alOpen(){UI.alMin=false;$('#alarm').dataset.k='';renderAlarm()},
+ alAck(){const a=alActive();if(!a)return;a.ack=true;a.ackAt=new Date().toISOString();UI.alStFor=null;UI.alSt='';render();renderAlarm();toast('Alarm quittiert')},
+ alarmSetup(){const c=alCfg(),u=alUrl();
+  openModal(`<h2>Feuerwehr-Alarm</h2><p class="small muted">Kommt in aPager PRO ein Einsatz rein, zeigt Life OS auf allen Geräten ein großes Alarmfenster mit Stichwort, Adresse, Karte und Alarmtext.</p>
+  ${CLOUD?(u?`<div class="field"><label>Deine Alarm-Adresse (geheim halten)</label><div style="display:flex;gap:6px"><input id="al-url" value="${esc(u)}" readonly><button class="btn small" data-act="alCopy">Kopieren</button></div></div>`:`<p><button class="btn" data-act="alKey">Alarm-Adresse erzeugen</button></p>`):'<p class="small" style="color:var(--warn)">Funktioniert nur in der verbundenen App (Supabase).</p>'}
+  <div class="field"><label for="al-station">Gerätehaus (für Route und Fahrzeit)</label><input id="al-station" data-addr value="${esc(c.station||'')}" placeholder="z. B. Feuerwehrhaus, Straße Nr., Ort"></div>
+  <div class="frow"><div class="field"><label for="al-min">Alarm anzeigen für (Minuten)</label><input id="al-min" inputmode="numeric" value="${c.minutes||60}"></div><div class="field"><label>Optionen</label><label class="small" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="al-sound" ${c.sound!==false?'checked':''}>Alarmton am Gerät</label><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="al-push" ${c.push!==false?'checked':''}>Push an Life OS</label></div></div>
+  <div class="grp">1 · iPhone: Kurzbefehl-Automation (iOS 27)</div>
+  <ol class="small" style="padding-left:18px;margin:4px 0">
+   <li>Kurzbefehle → <b>Automation</b> → <b>+</b> → <b>Benachrichtigung</b> → App: <b>aPager PRO</b> → <b>Sofort ausführen</b>.</li>
+   <li>Aktion <b>„Inhalte von URL abrufen“</b>: URL = deine Alarm-Adresse (oben kopieren).</li>
+   <li>Auf ⌄ tippen: Methode <b>POST</b>, Anfragetext <b>JSON</b>, drei Felder hinzufügen (Typ Text):<br><code>title</code> → Variable <b>Benachrichtigung › Titel</b><br><code>subtitle</code> → <b>Benachrichtigung › Untertitel</b><br><code>body</code> → <b>Benachrichtigung › Nachricht</b></li>
+   <li>Wichtig: die Variable der Benachrichtigung wählen, <b>nicht</b> „Kurzbefehl-Eingabe“ (die ist in Automationen leer).</li></ol>
+  <div class="grp">2 · Zusätzlich/alternativ: Webhook in aPager PRO</div>
+  <p class="small">aPager PRO → Einstellungen → <b>Smart Home → Webhooks</b> → Webhook 1: URL = deine Alarm-Adresse, Methode <b>POST</b>, „Einheitenkennung“ und „Stichwort“ übertragen → Testen → Speichern. Liefert nur Stichwort und Einheit, kommt aber auch ohne iOS 27. Kommen beide Meldungen, fasst Life OS sie zu einem Einsatz zusammen.</p>
+  <p class="small muted">Datenschutz: Alarme werden auf deinem Server nach 48 Stunden automatisch gelöscht. Life OS ersetzt nicht die Alarmierung durch aPager PRO.</p>
+  <div class="mfoot" style="flex-wrap:wrap">${u?`<button class="btn ghost" data-act="alTest">Probealarm senden</button><button class="btn ghost" data-act="alKey" data-new="1">Neue Adresse</button>`:''}${CLOUD?'':'<button class="btn ghost" data-act="alDemo">Vorschau zeigen</button>'}<button class="btn" data-act="alSave">Speichern</button></div>`,{noFocus:true})},
+ alSave(){const c=alCfg();c.station=$('#al-station').value.trim();c.minutes=Math.max(5,Math.min(240,parseInt($('#al-min').value)||60));c.sound=$('#al-sound').checked;c.push=$('#al-push').checked;closeModal();save();toast('Gespeichert')},
+ alKey(d){if(d.new&&!confirmNew())return;const a=new Uint8Array(18);crypto.getRandomValues(a);S.settings.alarmKey=[...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,28);save();pushNow&&CLOUD&&USER&&pushNow().catch(()=>{});A.alarmSetup();toast(d.new?'Neue Adresse – im Kurzbefehl und aPager ersetzen':'Alarm-Adresse erzeugt')},
+ alCopy(){const v=$('#al-url').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Adresse kopiert'),()=>{$('#al-url').select();toast('Markiert – jetzt kopieren')})},
+ async alTest(){A.alSave();await (CLOUD&&USER?pushNow():Promise.resolve()).catch(()=>{});toast('Probealarm wird gesendet …');
+  try{const r=await fetch(alUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:true,title:'Probealarm',body:`B 3 Wohnungsbrand, ${S.settings.home||'Strauer Straße 12, 96317 Kronach'} – TEST, kein echter Einsatz`})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);schedulePull();toast('Probealarm angekommen')}catch(e){toast('Fehler: '+e.message)}},
+ alDemo(){closeModal();const now=new Date().toISOString();S.alarms=S.alarms||[];S.alarms.push({id:uid(),at:now,test:true,keyword:'B 3',kurz:'Wohnungsbrand',unit:'FF Kronach',address:'Strauer Straße 12, 96317 Kronach',lat:50.2412,lon:11.328,text:'Probealarm\nB 3 Wohnungsbrand, Strauer Straße 12, 96317 Kronach – Person in Gefahr',ack:false});alCfg().station=alCfg().station||'Feuerwehrhaus Kronach';render();renderAlarm()}
+});
+function confirmNew(){if(UI.alNewOk)return true;UI.alNewOk=true;toast('Nochmal tippen: alte Adresse wird ungültig');setTimeout(()=>UI.alNewOk=false,4000);return false}
+setInterval(()=>{if(alActive()||!$('#alarm').hidden)renderAlarm()},1000);
+{const h=location.hash;if(h==='#alarm'){history.replaceState(null,'',location.pathname+location.search);UI.alMin=false;setTimeout(()=>{if(CLOUD&&USER)pullNow().catch(()=>{});renderAlarm()},800)}}
+
 /* ---------- Morgen-Übersicht (öffnet sich einmal pro Tag automatisch) ---------- */
 function morningHTML(){
   const D=reportData(),n=D.n,s=S.settings,mp=s.morningPopup||{};
@@ -1809,7 +1894,7 @@ async function geocode(city){try{const r=await fetch(`https://geocoding-api.open
 /* ---------- Boot ---------- */
 renderStatic();applyTheme();render();introHeader();loadWeather();
 if(CLOUD)startCloud();
-$('.foot').textContent=CLOUD?'Life OS · v1.4.3 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.4.3 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
+$('.foot').textContent=CLOUD?'Life OS · v1.5 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.5 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
 if(location.hash==='#morgen'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(!(CLOUD&&!USER))showMorning();else UI.morningAfterLogin=true},700)}
 else if(/^#w-/.test(location.hash)){const w=location.hash.slice(3);setTimeout(()=>flash(w),400);history.replaceState(null,'',location.pathname+location.search)}
 renderNight();
