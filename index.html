@@ -1594,7 +1594,7 @@ function hkRun(sc,input,label){
   if(hkMode()==='einzeln'&&input!=null&&input!==''){sc=sc+' '+input;input=null}
   // Im Browser-Tab kommt man per x-success zurück; in der Home-Bildschirm-App öffnet iOS Links in Safari, dort also ohne Rücksprung.
   const q=new URLSearchParams({name:sc});if(input!=null&&input!==''){q.set('input','text');q.set('text',String(input))}
-  let url;if(hkStandalone())url='shortcuts://run-shortcut?'+q;else{const back=location.href.split('#')[0];q.set('x-success',back+'#home-ok:'+encodeURIComponent(label||sc));q.set('x-error',back+'#home-err:'+encodeURIComponent(label||sc));url='shortcuts://x-callback-url/run-shortcut?'+q}
+  const qs=()=>q.toString().replace(/\+/g,'%20');let url;if(hkStandalone()){if(hkCfg().back!==false){q.set('x-success','webapp://');q.set('x-error','webapp://');q.set('x-cancel','webapp://');url='shortcuts://x-callback-url/run-shortcut?'+qs()}else url='shortcuts://run-shortcut?'+qs()}else{const back=location.href.split('#')[0];q.set('x-success',back+'#home-ok:'+encodeURIComponent(label||sc));q.set('x-error',back+'#home-err:'+encodeURIComponent(label||sc));url='shortcuts://x-callback-url/run-shortcut?'+qs()}
   UI.hkLast={sc,at:Date.now()};window.__hkUrl=url;if(!window.__hkDry)location.href=url;
   setTimeout(()=>{if(document.visibilityState==='visible'&&UI.hkLast&&Date.now()-UI.hkLast.at<1600)toast('Kurzbefehle-App nicht erreichbar – nur auf iPhone, iPad oder Mac')},1500)}
 function hkSet(t,val){const c=hkCfg();c.state[t.id]={v:val,at:new Date().toISOString()};save();renderOne('zuhause')}
@@ -1629,6 +1629,7 @@ Object.assign(A,{
   <div class="field" style="margin-top:12px"><label>Art der Kurzbefehle</label><div class="seg" style="display:flex"><button type="button" style="flex:1" class="${hkMode()==='einzeln'?'on':''}" data-act="hkModeSet" data-m="einzeln">Einfach – je Knopf ein Kurzbefehl</button><button type="button" style="flex:1" class="${hkMode()==='eingabe'?'on':''}" data-act="hkModeSet" data-m="eingabe">Profi – ein Kurzbefehl mit „Wenn“</button></div></div>
   ${hkMode()==='eingabe'?`<div class="field"><label for="hk-ctrl">Kurzbefehl für Musik-Steuerung (Eingabe: pause / weiter / zurueck / lauter / leiser)</label><input id="hk-ctrl" value="${esc(c.ctrl||'LO Musik Steuerung')}"></div>`:''}
   ${hkMode()==='einzeln'&&c.tiles.some(t=>t.kind==='musik')?`<div class="grp">Musik-Knöpfe – Name deines Kurzbefehls (leer = Knopf ausblenden)</div><div class="frow">${HK_BTN.map(([k,sy,l])=>`<div class="field"><label for="hkc-${k}">${sy} ${l}</label><input id="hkc-${k}" data-hkc="${k}" value="${esc(hkCtlNames()[k]||'')}" placeholder="nicht verwendet"></div>`).join('')}</div>`:''}
+  <label class="row" style="cursor:pointer;gap:10px"><input type="checkbox" id="hkBackCb" ${hkCfg().back!==false?'checked':''}><span class="main"><span class="tt" style="white-space:normal">Danach automatisch zurück zu Life OS</span><span class="sub" style="white-space:normal">Für die App auf dem Home-Bildschirm (inoffizieller iOS-Weg „webapp://“). Öffnet sich danach eine andere Web-App oder gar nichts, hier ausschalten.</span></span></label>
   <div class="grp">Diese Kurzbefehle brauchst du (${hkNames().length})</div><div class="hknames">${hkNames().map(([n])=>`<button type="button" class="chip" data-act="hkCopy" data-n="${esc(n)}" title="Namen kopieren">${esc(n)}</button>`).join('')}</div><p class="small muted">Tippen kopiert den Namen – in der Kurzbefehle-App beim Umbenennen einfügen.</p>
   <div class="mfoot" style="flex-wrap:wrap"><button class="btn ghost" data-act="hkGuide">Anleitung</button><button class="btn ghost" data-act="hkReset">Beispiele laden</button><button class="btn ghost" data-act="hkNewTile">${ic('plus')} Kachel</button><button class="btn" data-act="hkSaveCtl">Fertig</button></div>`,{noFocus:true})},
  hkModeSet(d){hkCfg().mode=d.m;save();A.hkSetup()},
@@ -1662,6 +1663,7 @@ Object.assign(A,{
 function hkHash(){const h=location.hash;if(/^#home-(ok|err):/.test(h)){const ok=h.startsWith('#home-ok'),l=decodeURIComponent(h.split(':').slice(1).join(':'));history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast(ok?`✓ ${l}`:`Kurzbefehl „${l}“ fehlgeschlagen – Name prüfen`),500)}}
 hkHash();addEventListener('hashchange',hkHash);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&UI.hkLast)UI.hkLast.at=0});
+document.addEventListener('change',e=>{if(e.target.id==='hkBackCb'){hkCfg().back=e.target.checked;save();toast(e.target.checked?'Rücksprung an':'Rücksprung aus')}});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.hkc!=null){hkCtlNames()[e.target.dataset.hkc]=e.target.value.trim();save();renderOne('zuhause')}});
 
 /* ---------- Morgen-Übersicht (öffnet sich einmal pro Tag automatisch) ---------- */
@@ -1807,7 +1809,7 @@ async function geocode(city){try{const r=await fetch(`https://geocoding-api.open
 /* ---------- Boot ---------- */
 renderStatic();applyTheme();render();introHeader();loadWeather();
 if(CLOUD)startCloud();
-$('.foot').textContent=CLOUD?'Life OS · v1.4.2 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.4.2 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
+$('.foot').textContent=CLOUD?'Life OS · v1.4.3 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.4.3 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
 if(location.hash==='#morgen'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(!(CLOUD&&!USER))showMorning();else UI.morningAfterLogin=true},700)}
 else if(/^#w-/.test(location.hash)){const w=location.hash.slice(3);setTimeout(()=>flash(w),400);history.replaceState(null,'',location.pathname+location.search)}
 renderNight();
