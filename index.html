@@ -608,7 +608,7 @@ const A={
  focusNote(){flash('notizen');setTimeout(()=>{const el=$('#noteIn');el&&el.focus()},300)},
  saveNote(){const el=$('#noteIn'),v=el.value.trim();if(!v)return;el.value='';S.notes.push({id:uid(),text:v,date:today()});render()},
  delNote(d){S.notes=S.notes.filter(x=>x.id!==d.id);render()},
- settings(){form('Einstellungen',[{k:'name',l:'Dein Name (Begrüßung)',v:S.settings.name},{k:'city',l:'Ort fürs Wetter',v:S.settings.city},[{k:'buffer',l:'Puffer vor Abfahrt (Min)',t:'number',v:S.settings.buffer},{k:'budget',l:'Monatsbudget (€)',t:'number',v:S.budget.total}],{k:'theme',l:'Darstellung',t:'select',o:['auto','light','dark'],v:S.settings.theme},{k:'balance',l:'Kontostand (manuell, optional)',t:'number',v:S.settings.balance??''},[{k:'nightOn',l:'Nachtmodus',t:'select',o:['an','aus'],v:S.settings.night.on===false?'aus':'an'},{k:'wake',l:'Bildschirm anlassen (dieses Gerät)',t:'select',o:['nein','ja'],v:localStorage.getItem('lifeos.wake')==='1'?'ja':'nein'}],[{k:'nightFrom',l:'Nachtmodus ab',t:'time',v:S.settings.night.from},{k:'nightTo',l:'Nachtmodus bis',t:'time',v:S.settings.night.to}],[{k:'dayStart',l:'Tagesplanung ab',t:'time',v:S.settings.dayStart||'08:00'},{k:'dayEnd',l:'Tagesplanung bis',t:'time',v:S.settings.dayEnd||'20:00'}]],d=>{S.settings.dayStart=d.dayStart||'08:00';S.settings.dayEnd=d.dayEnd||'20:00';S.settings.night={on:d.nightOn!=='aus',from:d.nightFrom||'22:00',to:d.nightTo||'06:30'};try{localStorage.setItem('lifeos.wake',d.wake==='ja'?'1':'0')}catch(_){}if(d.wake==='ja')wakeOn();else wakeOff();const cc=d.city.trim()!==S.settings.city;Object.assign(S.settings,{name:d.name.trim(),city:d.city.trim(),buffer:+d.buffer||0,theme:d.theme,cityChosen:true});if(String(d.balance).trim()!==String(S.settings.balance??'')){S.settings.balance=d.balance===''?null:+d.balance;S.settings.balanceDate=today()}S.budget.total=+d.budget||S.budget.total;applyTheme();if(cc)geocode(S.settings.city)},
+ settings(){form('Einstellungen',[{k:'name',l:'Dein Name (Begrüßung)',v:S.settings.name},{k:'city',l:'Ort fürs Wetter',v:S.settings.city},[{k:'buffer',l:'Puffer vor Abfahrt (Min)',t:'number',v:S.settings.buffer},{k:'budget',l:'Monatsbudget (€)',t:'number',v:S.budget.total}],{k:'theme',l:'Darstellung',t:'select',o:['auto','light','dark'],v:S.settings.theme},{k:'balance',l:'Kontostand (manuell, optional)',t:'number',v:S.settings.balance??''},[{k:'nightOn',l:'Nachtmodus',t:'select',o:['an','aus'],v:S.settings.night.on===false?'aus':'an'},{k:'wake',l:'Bildschirm anlassen (dieses Gerät)',t:'select',o:['nein','ja'],v:localStorage.getItem('lifeos.wake')==='1'?'ja':'nein'}],[{k:'nightFrom',l:'Nachtmodus ab',t:'time',v:S.settings.night.from},{k:'nightTo',l:'Nachtmodus bis',t:'time',v:S.settings.night.to}],[{k:'dayStart',l:'Tagesplanung ab',t:'time',v:S.settings.dayStart||'08:00'},{k:'dayEnd',l:'Tagesplanung bis',t:'time',v:S.settings.dayEnd||'20:00'}],[{k:'mpOn',l:'Morgen-Übersicht automatisch',t:'select',o:['an','aus'],v:(S.settings.morningPopup||{}).on===false?'aus':'an'},{k:'mpFrom',l:'zeigen ab',t:'time',v:(S.settings.morningPopup||{}).from||'05:00'}]],d=>{S.settings.morningPopup={on:d.mpOn!=='aus',from:d.mpFrom||'05:00',to:(S.settings.morningPopup||{}).to||'12:00'};S.settings.dayStart=d.dayStart||'08:00';S.settings.dayEnd=d.dayEnd||'20:00';S.settings.night={on:d.nightOn!=='aus',from:d.nightFrom||'22:00',to:d.nightTo||'06:30'};try{localStorage.setItem('lifeos.wake',d.wake==='ja'?'1':'0')}catch(_){}if(d.wake==='ja')wakeOn();else wakeOff();const cc=d.city.trim()!==S.settings.city;Object.assign(S.settings,{name:d.name.trim(),city:d.city.trim(),buffer:+d.buffer||0,theme:d.theme,cityChosen:true});if(String(d.balance).trim()!==String(S.settings.balance??'')){S.settings.balance=d.balance===''?null:+d.balance;S.settings.balanceDate=today()}S.budget.total=+d.budget||S.budget.total;applyTheme();if(cc)geocode(S.settings.city)},
   `<div class="mfoot" style="justify-content:flex-start"><button type="button" class="btn small ghost" data-act="conn">Verbindungen</button><button type="button" class="btn small ghost" data-act="csvImport">Bank-CSV importieren</button><button type="button" class="btn small ghost" data-act="exportData">Daten exportieren</button>${CLOUD?'<button type="button" class="btn small ghost" data-act="logout">Abmelden</button>':''}<label class="btn small ghost" style="cursor:pointer">Importieren<input type="file" accept="application/json" id="importIn" hidden></label><button type="button" class="btn small ghost" data-act="resetData" style="color:var(--bad)">Beispieldaten laden</button></div>`)},
  exportData(){openModal(`<h2>Daten exportieren</h2><p class="small muted">Kopiere den Inhalt und speichere ihn als .json-Datei.</p><textarea class="note" style="height:260px;font:12px var(--mono)" readonly id="expOut">${esc(JSON.stringify(S,null,2))}</textarea><div class="mfoot"><button class="btn ghost" data-act="close">Schließen</button><button class="btn" data-act="copyExport">Kopieren</button></div>`)},
  copyExport(){navigator.clipboard.writeText($('#expOut').value).then(()=>toast('In die Zwischenablage kopiert'),()=>{$('#expOut').select();toast('Bitte manuell kopieren')})},
@@ -710,6 +710,7 @@ async function afterLogin(){
     .on('postgres_changes',{event:'*',schema:'public',table:'sync_status'},schedulePull)
     .subscribe();
   try{await pullNow();await pushNow()}catch(e){syncErr(e)}
+  setTimeout(()=>{if(UI.morningAfterLogin){UI.morningAfterLogin=false;showMorning()}else morningCheck()},900);
 }
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='loginForm')return;e.preventDefault();
@@ -1034,6 +1035,44 @@ async function uploadDoc(obj,file,prefix){if(!sb||!USER){toast('Dokumente gehen 
   obj.file=path;obj.fileName=file.name||'Dokument';render();toast('Dokument gespeichert')}
 document.addEventListener('change',e=>{if(e.target.id==='attachIn'&&e.target.files[0]&&String(UI.attachFor||'').startsWith('ins:')){const i=(S.insurances||[]).find(x=>x.id===UI.attachFor.slice(4));if(i)uploadDoc(i,e.target.files[0],'ins').then(()=>A.insDetail({id:i.id}))}});
 
+/* ---------- Morgen-Übersicht (öffnet sich einmal pro Tag automatisch) ---------- */
+function morningHTML(){
+  const D=reportData(),n=D.n,s=S.settings,mp=s.morningPopup||{};
+  const sec=(t,body)=>body?`<div style="margin-top:16px"><div class="lbl" style="margin-bottom:6px">${t}</div>${body}</div>`:'';
+  const row=(a,b,c='',act='')=>`<div class="row" ${act} style="padding:7px 0;${act?'cursor:pointer':''}"><div class="main"><div class="tt">${a}</div>${b?`<div class="sub">${b}</div>`:''}</div>${c?`<div class="amt">${c}</div>`:''}</div>`;
+  const wx=WX?`${WX.t}° · ${esc(WX.txt)}${WX.today?` · ${WX.today.min}–${WX.today.max}°${WX.today.rain>=40?` · ☂ ${WX.today.rain}% Regen`:''}`:''}`:'';
+  const evs=eventsOn(today());
+  const ev=evs.map(e=>row(`<b>${e.allDay?'ganztägig':hm(evDate(e))}</b> &nbsp;${esc(e.title)}`,[e.via?'über '+esc(e.via):'',esc(e.location||''),!e.allDay&&e.location&&(+e.travel||0)>0?`<b style="color:var(--accent)">losfahren ${hm(departAt(e))}</b>`:''].filter(Boolean).join(' · '),'',`data-act="evDetail" data-id="${e.id}"`)).join('');
+  const tk=S.tasks.filter(x=>!x.done&&x.due&&x.due<=today()).sort((a,b)=>((a.planned&&a.planned.day===today()?a.planned.time:'99')<(b.planned&&b.planned.day===today()?b.planned.time:'99')?-1:1)||a.prio-b.prio);
+  const tasks=tk.slice(0,6).map(x=>row(`${x.planned&&x.planned.day===today()?`<b style="color:var(--accent)">${esc(x.planned.time)}</b> &nbsp;`:''}${esc(x.title)}`,[esc(x.list),daysUntil(x.due)<0?'überfällig':'',x.prio===1?'hohe Priorität':''].filter(Boolean).join(' · '))).join('')+(tk.length>6?`<div class="small muted">+ ${tk.length-6} weitere</div>`:'');
+  const ins=(S.insurances||[]).filter(i=>!i.cancelled).map(i=>[i,insDeadline(i)]).filter(([i,d])=>d&&daysUntil(d)>=0&&daysUntil(d)<=30);
+  const due=[...D.muell.map(m=>row('🗑 '+esc(m.title),esc(m.sub))),
+    ...S.bills.filter(b=>!b.paid&&daysUntil(b.due)<=1).map(b=>row(esc(b.vendor),daysUntil(b.due)<0?'überfällig':daysUntil(b.due)===0?'heute fällig':'morgen fällig',eur(b.amount))),
+    ...S.subs.filter(x=>x.active&&daysUntil(subNext(x))<=1).map(x=>row(esc(x.name),'Abbuchung '+relDay(subNext(x)),eur(x.price))),
+    ...ins.map(([i,d])=>row('Kündigungsfrist '+esc(i.type)+(i.name?' '+esc(i.name):''),'noch '+daysUntil(d)+' Tage · bis '+dOf(d).toLocaleDateString('de-DE')))].join('');
+  const free=S.tasks.some(x=>!x.done&&x.due&&x.due<=today()&&!(x.planned&&x.planned.day===today()));
+  return `<div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h2 style="margin:0">Guten Morgen${s.name?', '+esc(s.name):''}</h2><div class="muted small" style="margin-top:4px">${n.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}${wx?' · '+wx:''}</div></div><button class="rb" data-act="close" aria-label="Schließen">✕</button></div>
+  <div class="small" style="margin-top:12px">${evs.length?`${evs.length} Termin${evs.length>1?'e':''}`:'Keine Termine'} · ${tk.length} Aufgabe${tk.length===1?'':'n'}${due?' · etwas ist fällig':''}</div>
+  ${sec('Termine heute',ev)}${sec('Aufgaben',tasks)}${sec('Heute im Blick',due)}
+  ${!evs.length&&!tk.length&&!due?'<p class="muted" style="margin-top:16px">Heute steht nichts an. Genieß den Tag.</p>':''}
+  <div class="mfoot" style="flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;position:sticky;bottom:-22px;background:var(--card);padding:12px 0 14px;margin-bottom:-14px">
+   <label class="small muted" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="mpOn" ${mp.on===false?'':'checked'}>Jeden Morgen automatisch zeigen</label>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${free?'<button class="btn ghost" data-act="planToday">Tag planen</button>':''}<button class="btn ghost" data-act="report">PDF</button><button class="btn" data-act="close">Los geht’s</button></div></div>`}
+function showMorning(){try{localStorage.setItem('lifeos.morning',today())}catch(_){}openModal(morningHTML(),{noFocus:true})}
+function morningCheck(){
+  const mp=S.settings.morningPopup||{};if(mp.on===false)return;
+  if(typeof CLOUD!=='undefined'&&CLOUD&&!USER)return;
+  let last='';try{last=localStorage.getItem('lifeos.morning')||''}catch(_){}
+  if(last===today())return;
+  const m=new Date().getHours()*60+new Date().getMinutes(),[fh,fm]=(mp.from||'05:00').split(':'),[th,tm]=(mp.to||'12:00').split(':');
+  if(m<+fh*60+ +fm||m>=+th*60+ +tm)return;
+  if(inNight()&&Date.now()>UI.wakeUntil)return;
+  if($('#scrim').classList.contains('open')||document.visibilityState!=='visible')return;
+  showMorning()}
+document.addEventListener('change',e=>{if(e.target.id==='mpOn'){S.settings.morningPopup={...(S.settings.morningPopup||{}),on:e.target.checked};save();toast(e.target.checked?'Morgen-Übersicht an':'Morgen-Übersicht aus – über Einstellungen wieder einschaltbar')}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(morningCheck,1500)});
+setInterval(morningCheck,60000);
+
 /* ---------- Tagesbericht als PDF ---------- */
 const JSPDF_URL='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 let JSPDF_P=null;
@@ -1131,20 +1170,22 @@ setTimeout(()=>{loadJsPDF().catch(()=>{})},4000);
 
 /* ---------- Weather (Open-Meteo, kostenlos, ohne API-Key) ---------- */
 function wInfo(c){if(c===0)return['klar','sun'];if(c<=2)return['heiter','cloud'];if(c===3)return['bedeckt','cloud'];if(c<=48)return['Nebel','fog'];if(c<=67)return['Regen','rain'];if(c<=77)return['Schnee','snow'];if(c<=82)return['Schauer','rain'];if(c<=86)return['Schnee','snow'];return['Gewitter','bolt']}
-async function loadWeather(){const s=S.settings;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=2&timezone=auto`);if(!r.ok)throw 0;const j=await r.json();const [txt,icon]=wInfo(j.current.weather_code);WX={t:Math.round(j.current.temperature_2m),txt,icon,tomorrow:j.daily?{max:Math.round(j.daily.temperature_2m_max[1]),min:Math.round(j.daily.temperature_2m_min[1]),rain:j.daily.precipitation_probability_max[1]??0}:null}}catch(e){WX=null}renderHeader()}
+async function loadWeather(){const s=S.settings;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=2&timezone=auto`);if(!r.ok)throw 0;const j=await r.json();const [txt,icon]=wInfo(j.current.weather_code);WX={t:Math.round(j.current.temperature_2m),txt,icon,today:j.daily?{max:Math.round(j.daily.temperature_2m_max[0]),min:Math.round(j.daily.temperature_2m_min[0]),rain:j.daily.precipitation_probability_max[0]??0}:null,tomorrow:j.daily?{max:Math.round(j.daily.temperature_2m_max[1]),min:Math.round(j.daily.temperature_2m_min[1]),rain:j.daily.precipitation_probability_max[1]??0}:null}}catch(e){WX=null}renderHeader()}
 async function geocode(city){try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=de`);const j=await r.json();if(j.results&&j.results[0]){S.settings.lat=j.results[0].latitude;S.settings.lon=j.results[0].longitude;S.settings.city=j.results[0].name;save();loadWeather()}else toast('Ort nicht gefunden')}catch(e){toast('Ortssuche nicht erreichbar')}}
 
 /* ---------- Boot ---------- */
 renderStatic();applyTheme();render();loadWeather();
 if(CLOUD)startCloud();
 $('.foot').textContent=CLOUD?'Life OS · v0.7 · synchronisiert über dein Supabase-Projekt':'Life OS · v0.7 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
-if(/^#w-/.test(location.hash)){const w=location.hash.slice(3);setTimeout(()=>flash(w),400);history.replaceState(null,'',location.pathname+location.search)}
+if(location.hash==='#morgen'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(!(CLOUD&&!USER))showMorning();else UI.morningAfterLogin=true},700)}
+else if(/^#w-/.test(location.hash)){const w=location.hash.slice(3);setTimeout(()=>flash(w),400);history.replaceState(null,'',location.pathname+location.search)}
 renderNight();
 {const h=location.hash;if(h==='#mstodo-verbunden')setTimeout(()=>toast('Microsoft To Do verbunden'),400);if(h==='#mstodo-fehler')setTimeout(()=>toast('To-Do-Verbindung fehlgeschlagen – bitte erneut versuchen'),400);if(/^#mstodo-/.test(h))history.replaceState(null,'',location.pathname+location.search)}
 if('serviceWorker' in navigator&&CLOUD)navigator.serviceWorker.register('sw.js').catch(()=>{});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.settings.theme==='auto')applyTheme()});
 setInterval(()=>{renderHeader();renderOne('mobil');renderNight()},20000);
 setInterval(loadWeather,30*60000);
+if(!CLOUD)setTimeout(morningCheck,1200);
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();UI.selDay=lastDay;render()}},60000);
 }
 </script>
