@@ -536,13 +536,27 @@ b.pos{color:var(--ok)}b.neg{color:var(--bad)}
 .hbring{--p:0;width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(closest-side,var(--row) 74%,transparent 76% 100%),conic-gradient(var(--ok) calc(var(--p)*1%),var(--card2) 0)}.hbring b{font:700 13px var(--disp)}
 .hbring.big{width:96px;height:96px;background:radial-gradient(closest-side,var(--card) 76%,transparent 78% 100%),conic-gradient(var(--ok) calc(var(--p)*1%),var(--card2) 0)}.hbring.big b{font-size:18px}
 .hbgoalbig{display:flex;gap:18px;align-items:center;margin-bottom:14px}
-.hbbars{width:100%;height:auto;display:block}.hbgrid{stroke:var(--line);stroke-width:1}.hbbase{stroke:var(--muted);stroke-width:1;opacity:.6}.hbax{font:500 10px var(--mono);fill:var(--muted)}.hbax.cur{fill:var(--ink);font-weight:700}.hbbar:hover rect{fill:var(--row)}
+.hbbars{width:100%;height:auto;display:block}.hbgrid{stroke:var(--line);stroke-width:1}.hbbase{stroke:var(--muted);stroke-width:1;opacity:.6}.hbax{font:500 10px var(--mono);fill:var(--muted)}.hbax.cur{fill:var(--ink);font-weight:700}.hbbar:hover rect:first-child{fill:var(--row)}
 .hbleg{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-top:4px}.hbleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .hbtab{width:100%;border-collapse:collapse;font-size:14px}.hbtab th{font:500 10px var(--mono);text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 4px}.hbtab th:first-child,.hbtab td:first-child{text-align:left}.hbtab td{padding:7px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.hbtab td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
 .hbtop{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px}.hbtop .main{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.hbtb{width:90px;height:6px;border-radius:999px;background:var(--card2);flex:none}.hbtb i{display:block;height:100%;border-radius:999px;background:var(--ink);opacity:.7}.hbtop b{width:70px;text-align:right;font-variant-numeric:tabular-nums}
 #hbtip{position:fixed;z-index:90;pointer-events:none;background:var(--black,#111);color:#fff;font-size:12.5px;padding:6px 10px;border-radius:10px;box-shadow:var(--sh2);max-width:260px}#hbtip[hidden]{display:none}
 @media (max-width:940px){.hbkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.hbgrid2{grid-template-columns:1fr}}
 @media (max-width:520px){.hbdon{flex-direction:column}.hbk .v{font-size:21px}}
+
+/* Jahresplanung */
+.hbplanempty{text-align:center;align-items:center;padding:36px 20px;gap:8px}.hbplanempty p{max-width:520px;margin:0 auto 10px}
+.hbpsec{padding:6px 0 10px}.hbpsec+.hbpsec{border-top:1px solid var(--line);margin-top:6px}
+.hbpsh{display:flex;align-items:center;gap:10px;padding:8px 4px}.hbpsh b{font:600 16px var(--disp)}.hbpsh .muted{flex:1;font-size:13px}
+.hbpr{border-radius:16px;padding:6px 4px}.hbpr.open{background:var(--row)}
+.hbprh{display:flex;align-items:center;gap:10px}.hbprh .main{display:flex;flex-direction:column;gap:4px;min-width:0}.hbprh .tt{font-size:15px}
+.hbspark{display:flex;align-items:flex-end;gap:2px;height:16px;width:96px}.hbspark i{flex:1;background:var(--muted);opacity:.45;border-radius:2px}
+.hbpm{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}.hbpavg{width:84px;text-align:right;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;font-weight:700;font-variant-numeric:tabular-nums}
+.hbpy{width:84px;text-align:right;font-variant-numeric:tabular-nums}
+.hbpmon{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px 4px 4px 46px}.hbpmon label{display:flex;flex-direction:column;gap:2px;font:500 10px var(--mono);text-transform:uppercase;color:var(--muted)}
+.hbpmon input{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;text-align:right;font:600 14px Inter,system-ui;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hbplanm{margin-bottom:12px}.hbpmrow{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:14px}.hbpmrow span{width:80px;color:var(--muted)}.hbpmrow .hbprog{flex:1;margin:0}.hbpmrow b{width:150px;text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:680px){.hbspark{display:none}.hbpmon{grid-template-columns:repeat(3,minmax(0,1fr));padding-left:4px}.hbpy{display:none}}
 </style>
 </head>
 <body>
@@ -2114,12 +2128,12 @@ function hbBars(months){const W=640,H=190,P=28,bw=(W-P)/months.length,mx=Math.ma
 // Tooltip für alle [data-tip] im Haushaltsbuch
 document.addEventListener('pointerover',e=>{const t=e.target.closest&&e.target.closest('#page [data-tip]');let tip=$('#hbtip');if(!t){if(tip)tip.hidden=true;return}if(!tip){tip=document.createElement('div');tip.id='hbtip';document.body.appendChild(tip)}tip.textContent=t.dataset.tip;tip.hidden=false;const r=t.getBoundingClientRect();tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,r.left+r.width/2-tip.offsetWidth/2))+'px';tip.style.top=Math.max(8,r.top-tip.offsetHeight-8)+'px'});
 /* ---------- Seite ---------- */
-const HB_TABS=[['over','Übersicht'],['tx','Buchungen'],['budget','Budgets'],['fix','Fixkosten'],['goals','Sparziele'],['stats','Auswertung']];
+const HB_TABS=[['over','Übersicht'],['tx','Buchungen'],['budget','Budgets'],['fix','Fixkosten'],['goals','Sparziele'],['plan','Planung'],['stats','Auswertung']];
 function hbPageHTML(){hbCfg();const tab=UI.hbTab||'over',k=hbMonthKey();
   const top=`<div class="pgtop"><div><div class="crumb">Life OS <span>/</span> <b>Haushaltsbuch</b></div><h1>Haushaltsbuch <span>${esc(hbMonthName(k))}</span></h1></div><button class="rb pgx" data-act="pageClose" aria-label="Schließen">✕</button></div>`;
   const bar=`<div class="pgbar"><div class="hbmon"><button class="rb" data-act="hbMon" data-n="-1" aria-label="Vormonat">${ic('left')}</button><b>${esc(hbMonthName(k))}</b><button class="rb" data-act="hbMon" data-n="1" aria-label="Nächster Monat" ${k>=monthKey()?'disabled':''}>${ic('right')}</button>${k!==monthKey()?'<button class="chip" data-act="hbMon" data-n="0">Heute</button>':''}</div><span style="flex:1"></span><button class="btn" data-act="hbNew">${ic('plus')} Buchung</button><button class="btn ghost" data-act="hbMove">Umbuchung</button><button class="btn ghost" data-act="csvImport">${ic('receipt')} CSV</button></div>`;
   const tabs=`<div class="seg nftabs">${HB_TABS.map(([t,l])=>`<button class="${t===tab?'on':''}" data-act="hbTab" data-t="${t}">${l}</button>`).join('')}</div>`;
-  return top+bar+tabs+`<div class="hbbody">${({over:hbOverHTML,tx:hbTxHTML,budget:hbBudgetHTML,fix:hbFixHTML,goals:hbGoalsHTML,stats:hbStatsHTML})[tab](k)}</div>`}
+  return top+bar+tabs+`<div class="hbbody">${({over:hbOverHTML,tx:hbTxHTML,budget:hbBudgetHTML,fix:hbFixHTML,goals:hbGoalsHTML,plan:hbPlanHTML,stats:hbStatsHTML})[tab](k)}</div>`}
 function hbOverHTML(k){const L=hbMonthTx(k),P=hbMonthTx(hbShift(k,-1)),inc=hbIn(L),out=hbOut(L),sal=inc-out,sq=inc?Math.round(sal/inc*100):0,f=hbForecast(k);
   const cats={};for(const t of L.filter(t=>t.type==='out'&&!NOT_FLOW.includes(t.cat)))cats[t.cat]=(cats[t.cat]||0)+ +t.amount;
   const parts=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>({l:c,v,c:hbColor(c)}));
@@ -2133,6 +2147,7 @@ function hbOverHTML(k){const L=hbMonthTx(k),P=hbMonthTx(hbShift(k,-1)),inc=hbIn(
    <div class="hbk ${sal<0?'neg':'pos'}"><div class="l">Saldo</div><div class="v">${sal<0?'−':'+'}${eur0(Math.abs(sal))}</div><span class="hbd">${hbSaved(L)?eur0(hbSaved(L))+' gespart':'&nbsp;'}</span></div>
    <div class="hbk"><div class="l">Sparquote</div><div class="v">${inc?sq+' %':'–'}</div><span class="hbd">${sq>=20?'sehr gut':sq>=10?'gut':inc?'ausbaufähig':''}</span></div></div>
   ${f?`<div class="card hbfc"><div class="hbfi">${ic('spark')}</div><div class="main"><div class="tt">Prognose Monatsende: ${f.saldo<0?'−':'+'}${eur0(Math.abs(f.saldo))} Saldo</div><div class="sub" style="white-space:normal">Ausgaben voraussichtlich ${eur0(f.out)} – davon noch ${eur0(f.fixed)} feste Abbuchungen und ca. ${eur0(f.restVar)} laufende Ausgaben im bisherigen Tempo.</div></div></div>`:''}
+  ${typeof hbPlanMonthCard==='function'?hbPlanMonthCard(k):''}
   <div class="hbgrid2"><div class="card"><div class="ch"><div class="ti"><h3>Wofür?</h3><div class="st">Ausgaben nach Kategorie</div></div></div>
     <div class="hbdon">${hbDonut(parts,out,'Ausgaben')}<div class="hblist">${parts.map(p=>`<button class="hbli" data-act="hbFilterCat" data-c="${esc(p.l)}"><i style="background:${p.c}"></i><span class="main">${esc(p.l)}</span><b>${eur0(p.v)}</b><span class="muted">${Math.round(p.v/(out||1)*100)} %</span></button>`).join('')||'<div class="empty">Noch keine Ausgaben</div>'}</div></div></div>
    <div class="card"><div class="ch"><div class="ti"><h3>Konten</h3><div class="st">aktueller Stand</div></div><button class="rb" data-act="hbAccounts" title="Konten verwalten">${ic('gear')}</button></div>
@@ -2151,9 +2166,9 @@ function hbBudgetHTML(k){const L=hbMonthTx(k),now=new Date(),D=new Date(+k.slice
   const rows=Object.entries(S.budget.cats).map(([c,lim])=>{const s=L.filter(t=>t.type==='out'&&t.cat===c).reduce((a,t)=>a+ +t.amount,0),p=lim?s/lim:0,st=p>1?'bad':p>dayP+.1?'warn':'ok';
    return `<div class="hbbud"><div class="hbbh"><span class="hbci sm" style="--c:${hbColor(c)}">${ic(HB_ICON[c]||'note')}</span><b class="main">${esc(c)}</b><span class="muted" style="font-variant-numeric:tabular-nums">${eur0(s)} / </span><input class="hblim" data-cat="${esc(c)}" value="${lim}" inputmode="numeric" aria-label="Budget ${esc(c)}"><span class="muted">€</span></div>
     <div class="hbprog ${st}"><i style="width:${Math.min(100,p*100)}%"></i>${k===monthKey()?`<em style="left:${dayP*100}%" title="heute"></em>`:''}</div>
-    <div class="sub">${p>1?`<b style="color:var(--bad)">${eur0(s-lim)} drüber</b>`:`noch ${eur0(lim-s)} frei`}${k===monthKey()&&lim?` · ca. ${eur0(Math.max(0,lim-s)/Math.max(1,D-now.getDate()+1))} pro Tag`:''}</div></div>`}).join('');
+    <div class="sub">${(()=>{const P=hbPlans()[k.slice(0,4)],r=P&&P.rows['out:'+c];return r?`Plan ${eur0(r.m[+k.slice(5,7)-1])} · `:''})()}${p>1?`<b style="color:var(--bad)">${eur0(s-lim)} drüber</b>`:`noch ${eur0(lim-s)} frei`}${k===monthKey()&&lim?` · ca. ${eur0(Math.max(0,lim-s)/Math.max(1,D-now.getDate()+1))} pro Tag`:''}</div></div>`}).join('');
   const sumCats=Object.values(S.budget.cats).reduce((a,b)=>a+ +b,0);
-  return `<div class="card"><div class="ch"><div class="ti"><h3>Monatsbudget</h3><div class="st">Variable Ausgaben ohne Fixkosten und Sparen</div></div><button class="chip" data-act="hbSuggest">Aus Durchschnitt vorschlagen</button><button class="rb" data-act="hbAddCat" title="Kategorie hinzufügen">${ic('plus')}</button></div>
+  return `<div class="card"><div class="ch"><div class="ti"><h3>Monatsbudget</h3><div class="st">Variable Ausgaben ohne Fixkosten und Sparen</div></div>${hbPlans()[k.slice(0,4)]?'<button class="chip" data-act="hbBudgetFromPlan">Aus Jahresplan übernehmen</button>':''}<button class="chip" data-act="hbSuggest">Aus Durchschnitt vorschlagen</button><button class="rb" data-act="hbAddCat" title="Kategorie hinzufügen">${ic('plus')}</button></div>
    <div class="hbbudtot"><span>Gesamt</span><input id="hbtotal" value="${S.budget.total}" inputmode="numeric"><span class="muted">€ · Summe der Kategorien ${eur0(sumCats)}</span></div>${rows}</div>
    <p class="small muted">Der senkrechte Strich zeigt, wie weit der Monat ist. Ist der Balken weiter als der Strich, gibst du schneller aus als geplant.</p>`}
 function hbFixHTML(){const h=hbCfg(),R=[...h.recurring].sort((a,b)=>a.type===b.type?(+b.amount)-(+a.amount):a.type==='in'?-1:1);const mo=R.filter(r=>r.active!==false&&r.type==='out').reduce((s,r)=>s+hbRecMonthly(r),0),mi=R.filter(r=>r.active!==false&&r.type==='in').reduce((s,r)=>s+hbRecMonthly(r),0),ms=S.subs.filter(s=>s.active).reduce((a,s)=>a+subMonthly(s),0);
@@ -2231,6 +2246,80 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.dataset)return;
   if(el.classList.contains('hblim')){S.budget.cats[el.dataset.cat]=parseFloat(el.value.replace(',','.'))||0;save();render();renderPage();return}
   if(el.id==='hbtotal'){S.budget.total=parseFloat(el.value.replace(',','.'))||0;save();render();return}
   if(el.dataset.hbacc!=null){const a=hbCfg().accounts[+el.dataset.hbacc];if(el.dataset.f==='start')a.start=parseFloat(el.value.replace(',','.'))||0;else a.name=el.value.trim()||a.name;save()}});
+
+/* ---------- Haushaltsbuch: Jahresplanung (Plan gegen Ist) ---------- */
+const MON_S=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const hbPlans=()=>{const h=hbCfg();h.plans=h.plans||{};return h.plans};
+const hbPlanYear=()=>UI.hbPlanY||String(new Date().getFullYear()+(new Date().getMonth()>=9?1:0));
+const hbRowKey=(t,c)=>t+':'+c;
+const hbSum12=m=>(m||[]).reduce((a,b)=>a+(+b||0),0);
+// Wie oft fällt ein wiederkehrender Posten in welchem Monat des Jahres Y an?
+function hbOcc(next,interval,Y){const out=Array(12).fill(0);if(!next)return out;let d=next,g=0;while(d.slice(0,4)<Y&&g++<200)d=hbAdvance(d,interval);g=0;while(d.slice(0,4)===Y&&g++<60){out[+d.slice(5,7)-1]++;d=hbAdvance(d,interval)}return out}
+function hbPlanSuggest(Y){const rows={},add=(k,i,v)=>{rows[k]=rows[k]||{m:Array(12).fill(0)};rows[k].m[i]+=v};
+  // 1) Daueraufträge (die automatisch gebucht werden) exakt nach Fälligkeit
+  for(const r of hbCfg().recurring.filter(r=>r.active!==false&&r.auto!==false))hbOcc(r.next,r.interval,Y).forEach((n,i)=>n&&add(hbRowKey(r.type,r.cat==='Fixkosten'?r.name:r.cat),i,n*r.amount));
+  // 2) Abos nach Abbuchung
+  const ivMap={monatlich:'monatlich',quartalsweise:'quartalsweise',jährlich:'jährlich'};
+  for(const s of S.subs.filter(s=>s.active)){if(s.interval==='wöchentlich'){for(let i=0;i<12;i++)add('out:Abos',i,s.price*52/12);continue}hbOcc(subNext(s),ivMap[s.interval]||'monatlich',Y).forEach((n,i)=>n&&add('out:Abos',i,n*s.price))}
+  // 3) Alles andere: Ø pro Monat aus dem Vorjahr (oder den letzten 3 Monaten)
+  const prev=String(+Y-1);let L=S.tx.filter(t=>t.date.startsWith(prev)&&!t.recId&&t.cat!=='Umbuchung'),months=new Set(L.map(t=>t.date.slice(0,7))).size;
+  if(months<3){const ks=[1,2,3].map(n=>hbShift(monthKey(),-n)).concat(monthKey());L=S.tx.filter(t=>ks.includes(t.date.slice(0,7))&&!t.recId&&t.cat!=='Umbuchung');months=Math.max(1,new Set(L.map(t=>t.date.slice(0,7))).size)}
+  const sums={};for(const t of L){if(t.goalId)continue;const k=hbRowKey(t.type,t.cat);sums[k]=(sums[k]||0)+ +t.amount}
+  for(const [k,v] of Object.entries(sums)){const avg=Math.round(v/months/5)*5;if(avg>0&&!rows[k])for(let i=0;i<12;i++)add(k,i,avg)}
+  for(const c of Object.keys(S.budget.cats))if(!rows['out:'+c]&&+S.budget.cats[c]>0)for(let i=0;i<12;i++)add('out:'+c,i,+S.budget.cats[c]);
+  for(const r of Object.values(rows))r.m=r.m.map(v=>Math.round(v*100)/100);return rows}
+function hbPlanTotals(P){const t={in:Array(12).fill(0),out:Array(12).fill(0),save:Array(12).fill(0)};for(const [k,r] of Object.entries(P.rows||{})){const [ty,c]=k.split(/:(.*)/s);const bucket=ty==='in'?'in':c==='Sparen'?'save':'out';(r.m||[]).forEach((v,i)=>t[bucket][i]+=+v||0)}return t}
+function hbIst(Y){return [...Array(12)].map((_,i)=>{const L=hbMonthTx(`${Y}-${String(i+1).padStart(2,'0')}`);return{in:hbIn(L),out:hbOut(L),save:hbSaved(L),has:L.length>0}})}
+function hbPlanBars(Y,T,I){const W=640,H=200,P=30,bw=(W-P)/12,mx=Math.max(1,...T.out,...I.map(x=>x.out)),y=v=>H-22-(v/mx)*(H-40),C=hbDark()?HB_SER_D:HB_SER;
+  const grid=[.5,1].map(f=>`<line x1="${P}" x2="${W}" y1="${y(mx*f)}" y2="${y(mx*f)}" class="hbgrid"/><text x="${P-4}" y="${y(mx*f)+3}" text-anchor="end" class="hbax">${(mx*f/1000).toLocaleString('de-DE',{maximumFractionDigits:1})}k</text>`).join('');
+  const g=[...Array(12)].map((_,i)=>{const x=P+i*bw+bw*.2,w=bw*.6,pv=T.out[i],iv=I[i].out,over=I[i].has&&iv>pv*1.05;
+   return `<g class="hbbar" data-tip="${MON_S[i]} ${Y}: Plan ${eur(pv)}${I[i].has?` · Ist ${eur(iv)} (${iv>pv?'+':'−'}${eur(Math.abs(iv-pv))})`:''}"><rect x="${P+i*bw}" y="0" width="${bw}" height="${H-20}" fill="transparent"/>
+    ${pv>0?`<rect x="${x}" y="${y(pv)}" width="${w}" height="${H-22-y(pv)}" rx="4" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>`:''}
+    ${I[i].has&&iv>0?`<rect x="${x+w*.2}" y="${y(iv)}" width="${w*.6}" height="${H-22-y(iv)}" rx="4" fill="${over?(hbDark()?'#eb6263':'#ec4647'):C[1]}"/>`:''}
+    <text x="${P+i*bw+bw/2}" y="${H-6}" text-anchor="middle" class="hbax">${MON_S[i]}</text></g>`}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="hbbars" role="img" aria-label="Geplante und tatsächliche Ausgaben ${Y}">${grid}<line x1="${P}" x2="${W}" y1="${H-22}" y2="${H-22}" class="hbbase"/>${g}</svg>
+   <div class="hbleg"><span><i style="background:transparent;border:1.5px dashed var(--muted)"></i>Ausgaben geplant</span><span><i style="background:${C[1]}"></i>Ausgaben tatsächlich</span><span><i style="background:${hbDark()?'#eb6263':'#ec4647'}"></i>über Plan</span></div>`}
+function hbPlanHTML(){const Y=hbPlanYear(),P=hbPlans()[Y],ys=[...new Set([String(new Date().getFullYear()),String(new Date().getFullYear()+1),...Object.keys(hbPlans())])].sort();
+  const sel=`<div class="pgbar" style="margin-top:-4px"><div class="seg">${ys.map(y=>`<button class="${y===Y?'on':''}" data-act="hbPlanY" data-y="${y}" title="${hbPlans()[y]?'Plan vorhanden':'noch kein Plan'}">${y}${hbPlans()[y]?' ✓':''}</button>`).join('')}</div><span style="flex:1"></span>${P?`<button class="btn ghost" data-act="hbPlanFill">Neu vorschlagen</button><button class="btn ghost" data-act="hbPlanDel" style="color:var(--bad)">Plan löschen</button>`:''}</div>`;
+  if(!P)return sel+`<div class="card hbplanempty"><div class="hbfi" style="width:56px;height:56px;border-radius:18px">${ic('spark')}</div><h3>Jahresplanung ${Y}</h3><p class="muted">Plane Einnahmen, feste Kosten, Alltagsausgaben und Sparen für ${Y}. Life OS kann einen Vorschlag machen – aus deinen Daueraufträgen, Abos und dem Durchschnitt von ${+Y-1}.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" data-act="hbPlanNew" data-mode="suggest">${ic('spark')} Vorschlag erstellen</button><button class="btn ghost" data-act="hbPlanNew" data-mode="empty">Leer beginnen</button></div></div>`;
+  const T=hbPlanTotals(P),I=hbIst(Y),sIn=hbSum12(T.in),sOut=hbSum12(T.out),sSave=hbSum12(T.save),buf=sIn-sOut-sSave,istOut=I.reduce((a,x)=>a+x.out,0),istIn=I.reduce((a,x)=>a+x.in,0),doneM=I.filter(x=>x.has).length;
+  const planToDate=T.out.slice(0,doneM).reduce((a,b)=>a+b,0);
+  const rowsBy=t=>Object.entries(P.rows).filter(([k])=>t==='save'?k==='out:Sparen':t==='in'?k.startsWith('in:'):k.startsWith('out:')&&k!=='out:Sparen').sort((a,b)=>hbSum12(b[1].m)-hbSum12(a[1].m));
+  const row=([k,r])=>{const c=k.split(/:(.*)/s)[1],ty=k.split(':')[0],avg=hbSum12(r.m)/12,uneven=r.m.some(v=>Math.abs((+v||0)-avg)>.5),mx=Math.max(1,...r.m),open=UI.hbPlanOpen===k;
+   return `<div class="hbpr ${open?'open':''}"><div class="hbprh"><span class="hbci sm" style="--c:${ty==='in'?'var(--ok)':hbColor(c)}">${ic(HB_ICON[c]||(ty==='in'?'coin':'note'))}</span><span class="main"><span class="tt">${esc(c)}</span><span class="hbspark">${r.m.map((v,i)=>`<i style="height:${Math.max(8,(+v||0)/mx*100)}%" title="${MON_S[i]}: ${eur(v)}"></i>`).join('')}</span></span>
+    <label class="hbpm"><input class="hbpavg" data-k="${esc(k)}" value="${uneven?'':String(Math.round(avg*100)/100).replace('.',',')}" placeholder="${uneven?'versch.':''}" inputmode="decimal" aria-label="${esc(c)} pro Monat"><span>€/Mon.</span></label><b class="hbpy">${eur0(hbSum12(r.m))}</b><button class="rb" data-act="hbPlanOpen" data-k="${esc(k)}" title="Monate einzeln">${open?'✓':ic('cal')}</button><button class="rmv muted" data-act="hbPlanRowDel" data-k="${esc(k)}" aria-label="Zeile löschen">${ic('trash')}</button></div>
+    ${open?`<div class="hbpmon">${r.m.map((v,i)=>`<label><span>${MON_S[i]}</span><input class="hbpone" data-k="${esc(k)}" data-i="${i}" value="${String(v||0).replace('.',',')}" inputmode="decimal"></label>`).join('')}</div>`:''}</div>`};
+  const sec=(t,l)=>`<div class="hbpsec"><div class="hbpsh"><b>${l}</b><span class="muted">${eur0(hbSum12(T[t]))} im Jahr · Ø ${eur0(hbSum12(T[t])/12)}/Monat</span><button class="chip" data-act="hbPlanAdd" data-t="${t}">${ic('plus')} Posten</button></div>${rowsBy(t).map(row).join('')||'<div class="empty" style="padding:10px">Noch nichts geplant</div>'}</div>`;
+  return sel+`<div class="hbkpi">
+   <div class="hbk"><div class="l">Einnahmen ${Y}</div><div class="v">${eur0(sIn)}</div><span class="hbd">${doneM?`Ist bisher ${eur0(istIn)}`:'Ø '+eur0(sIn/12)+' / Monat'}</span></div>
+   <div class="hbk"><div class="l">Ausgaben ${Y}</div><div class="v">${eur0(sOut)}</div><span class="hbd ${doneM?(istOut>planToDate?'down':'up'):''}">${doneM?`Ist ${eur0(istOut)} von ${eur0(planToDate)} geplant`:'Ø '+eur0(sOut/12)+' / Monat'}</span></div>
+   <div class="hbk"><div class="l">Sparen ${Y}</div><div class="v">${eur0(sSave)}</div><span class="hbd">Sparquote ${sIn?Math.round((sSave+Math.max(0,buf))/sIn*100):0} %</span></div>
+   <div class="hbk ${buf<0?'neg':'pos'}"><div class="l">Puffer ${Y}</div><div class="v">${buf<0?'−':'+'}${eur0(Math.abs(buf))}</div><span class="hbd">${buf<0?'Plan geht nicht auf':'Ø '+eur0(buf/12)+' / Monat übrig'}</span></div></div>
+  <div class="card"><div class="ch"><div class="ti"><h3>Plan gegen Ist</h3><div class="st">Ausgaben je Monat ${Y}</div></div></div>${hbPlanBars(Y,T,I)}</div>
+  <div class="card" style="margin-top:12px">${sec('in','Einnahmen')}${sec('out','Ausgaben')}${sec('save','Sparen')}</div>
+  <p class="small muted">„Monate einzeln“ (Kalender-Symbol) für Posten, die nicht jeden Monat gleich sind – z. B. Versicherung im Januar, Urlaub im August, Weihnachten im Dezember.</p>`}
+Object.assign(A,{
+ hbPlanY(d){UI.hbPlanY=d.y;UI.hbPlanOpen=null;renderPage()},
+ hbPlanNew(d){const Y=hbPlanYear();hbPlans()[Y]={rows:d.mode==='suggest'?hbPlanSuggest(Y):{'in:Gehalt':{m:Array(12).fill(0)},'out:Lebensmittel':{m:Array(12).fill(0)},'out:Sparen':{m:Array(12).fill(0)}},created:new Date().toISOString()};save();renderPage();toast(d.mode==='suggest'?'Vorschlag erstellt – bitte prüfen und anpassen':'Plan angelegt')},
+ hbPlanFill(){const Y=hbPlanYear(),P=hbPlans()[Y];if(!UI.hbPlanSure){UI.hbPlanSure=true;toast('Nochmal tippen: Plan wird durch neuen Vorschlag ersetzt');setTimeout(()=>UI.hbPlanSure=false,4000);return}UI.hbPlanSure=false;const old=JSON.parse(JSON.stringify(P));P.rows=hbPlanSuggest(Y);save();renderPage();UI.lastDeleted={kind:'hbPlan',y:Y,item:old};toastUndo('Neuer Vorschlag erstellt')},
+ hbPlanDel(){const Y=hbPlanYear(),old=hbPlans()[Y];delete hbPlans()[Y];save();renderPage();UI.lastDeleted={kind:'hbPlan',y:Y,item:old};toastUndo(`Plan ${Y} gelöscht`)},
+ hbPlanOpen(d){UI.hbPlanOpen=UI.hbPlanOpen===d.k?null:d.k;renderPage()},
+ hbPlanRowDel(d){const P=hbPlans()[hbPlanYear()];const r=P.rows[d.k];delete P.rows[d.k];save();renderPage();UI.lastDeleted={kind:'hbPlanRow',y:hbPlanYear(),k:d.k,item:r};toastUndo(`„${d.k.split(/:(.*)/s)[1]}“ entfernt`)},
+ hbPlanAdd(d){const P=hbPlans()[hbPlanYear()],t=d.t,opts=t==='in'?HB_INC:t==='save'?['Sparen']:hbCats().filter(c=>c!=='Sparen').concat(['Abos','Versicherungen','Urlaub','Geschenke','Auto','Wohnen']);
+  if(t==='save'){if(!P.rows['out:Sparen'])P.rows['out:Sparen']={m:Array(12).fill(0)};UI.hbPlanOpen=null;save();renderPage();return}
+  form(t==='in'?'Einnahme planen':'Ausgabe planen',[{k:'cat',l:'Kategorie',t:'select',o:[...new Set(opts)],v:opts[0]},{k:'own',l:'… oder eigener Name',ph:'z. B. Kfz-Steuer, Weihnachtsgeld'},[{k:'amt',l:'Betrag (€)',t:'number',req:1},{k:'when',l:'Wann?',t:'select',o:['jeden Monat',...MON_S.map(m=>'nur im '+m)],v:'jeden Monat'}]],x=>{const name=(x.own||'').trim()||x.cat,k=hbRowKey(t==='in'?'in':'out',name),a=parseFloat(x.amt)||0;const r=P.rows[k]=P.rows[k]||{m:Array(12).fill(0)};
+   if(x.when==='jeden Monat')r.m=r.m.map(()=>a);else{const i=MON_S.findIndex(m=>'nur im '+m===x.when);r.m[i]=(+r.m[i]||0)+a}setTimeout(renderPage,0)})}
+});
+{const u=A.undo;A.undo=function(d,el){const x=UI.lastDeleted;if(x&&x.kind==='hbPlan'){hbPlans()[x.y]=x.item;UI.lastDeleted=null;save();renderPage();toast('Wiederhergestellt');return}if(x&&x.kind==='hbPlanRow'){hbPlans()[x.y].rows[x.k]=x.item;UI.lastDeleted=null;save();renderPage();toast('Wiederhergestellt');return}return u(d,el)}}
+document.addEventListener('change',e=>{const el=e.target,P=hbPlans()[hbPlanYear()];if(!P||!el.classList)return;const num=v=>Math.max(0,parseFloat(String(v).replace(/\./g,'').replace(',','.'))||0);
+  if(el.classList.contains('hbpavg')&&el.value.trim()!==''){const r=P.rows[el.dataset.k];r.m=r.m.map(()=>num(el.value));save();renderPage()}
+  if(el.classList.contains('hbpone')){const r=P.rows[el.dataset.k];r.m[+el.dataset.i]=num(el.value);save();const k=el.dataset.k,i=+el.dataset.i;renderPage();const n=document.querySelector(`.hbpone[data-k="${CSS.escape(k)}"][data-i="${i+1}"]`);n&&n.focus()}});
+// Übersicht & Budgets: Plan des laufenden Jahres einblenden
+function hbPlanMonthCard(k){const P=hbPlans()[k.slice(0,4)];if(!P)return'';const i=+k.slice(5,7)-1,T=hbPlanTotals(P),L=hbMonthTx(k),po=T.out[i],io=hbOut(L),pi=T.in[i],ii=hbIn(L),p=po?Math.min(1.2,io/po):0;
+  return `<div class="card hbplanm"><div class="ch"><div class="ti"><h3>Plan ${esc(hbMonthName(k))}</h3><div class="st">aus der Jahresplanung ${k.slice(0,4)}</div></div><button class="chip" data-act="hbTab" data-t="plan">Planung</button></div>
+   <div class="hbpmrow"><span>Ausgaben</span><div class="hbprog ${io>po*1.05?'bad':io>po*.9?'warn':'ok'}"><i style="width:${Math.min(100,p*100)}%"></i></div><b>${eur0(io)} / ${eur0(po)}</b></div>
+   <div class="hbpmrow"><span>Einnahmen</span><div class="hbprog ok"><i style="width:${pi?Math.min(100,ii/pi*100):0}%"></i></div><b>${eur0(ii)} / ${eur0(pi)}</b></div></div>`}
+A.hbBudgetFromPlan=function(){const k=monthKey(),P=hbPlans()[k.slice(0,4)];if(!P)return;const i=+k.slice(5,7)-1;let n=0;for(const c of Object.keys(S.budget.cats)){const r=P.rows['out:'+c];if(r){S.budget.cats[c]=Math.round(+r.m[i]||0);n++}}S.budget.total=Object.values(S.budget.cats).reduce((a,b)=>a+ +b,0);save();render();renderPage();toast(`${n} Budgets aus dem Plan übernommen`)};
 
 /* ---------- Morgen-Übersicht (öffnet sich einmal pro Tag automatisch) ---------- */
 function morningHTML(){
@@ -2375,7 +2464,7 @@ async function geocode(city){try{const r=await fetch(`https://geocoding-api.open
 /* ---------- Boot ---------- */
 renderStatic();applyTheme();try{hbRunRecurring()}catch(_){}render();introHeader();loadWeather();
 if(CLOUD)startCloud();
-$('.foot').textContent=CLOUD?'Life OS · v1.8 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.8 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
+$('.foot').textContent=CLOUD?'Life OS · v1.9 · synchronisiert über dein Supabase-Projekt':'Life OS · v1.9 · Vorschau mit Beispieldaten – gespeichert nur in diesem Browser';
 if(location.hash==='#morgen'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(!(CLOUD&&!USER))showMorning();else UI.morningAfterLogin=true},700)}
 else if(/^#w-/.test(location.hash)){const w=location.hash.slice(3);setTimeout(()=>flash(w),400);history.replaceState(null,'',location.pathname+location.search)}
 renderNight();
